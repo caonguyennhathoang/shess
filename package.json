@@ -1,0 +1,24 @@
+{
+  "name": "vanco",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.cjs",
+  "scripts": {
+    "test": "node test.cjs",
+    "start": "node server.cjs",
+    "build": "build.cmd"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-or-later",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "chess.js": "^1.4.0",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.91.0",
+    "mediabunny": "^1.66.8",
+    "playwright-core": "^1.66.0",
+    "stockfish": "^19.0.2"
+  }
+}

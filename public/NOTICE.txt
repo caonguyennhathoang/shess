@@ -1,0 +1,6 @@
+Nguồn và giấy phép
+
+What’s This Position · Ayushman Chaudhuri · GPLv3+
+mpchess · Maxime Chupin · GPLv3+
+Lichess broadcast database · CC BY-SA 4.0
+Mediabunny 1.66.8 · Vanilagy · MPL-2.0 · https://www.npmjs.com/package/mediabunny/v/1.66.8

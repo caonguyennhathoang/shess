@@ -1,0 +1,8 @@
+const {chromium}=require('playwright-core')
+;(async()=>{const b=await chromium.launch({channel:'chrome'})
+try{const p=await b.newPage();p.on('pageerror',console.error);p.on('console',m=>console.log(m.text()))
+await p.goto('http://127.0.0.1:17864')
+const data=await p.evaluate(async()=>Engine.analyze(await (await fetch('/sample.json')).json(),12,()=>{}))
+console.log(data.moves[38].cls,data.scores[39],data.accuracy)
+require('fs').writeFileSync('public/review.json',JSON.stringify(data))
+}finally{await b.close()}})()

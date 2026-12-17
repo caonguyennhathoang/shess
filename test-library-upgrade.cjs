@@ -1,0 +1,62 @@
+const {chromium}=require('playwright-core')
+const fs=require('fs'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const p=await b.newPage()
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(15000)
+  let version='1.9.3'
+  await p.route('**/*',route=>{
+   const u=new URL(route.request().url())
+   const file='releases/VanCo-'+version+'-Windows-x64/public'+(u.pathname==='/'?'/index.html':u.pathname)
+   return u.hostname==='vanco.local'&&fs.existsSync(file)?route.fulfill({path:file}):route.abort()
+  })
+  const item={...require('./public/sample.json'),accuracies:null,url:'https://www.chess.com/game/live/189813884780',pgn:fs.readFileSync('zanzouuu-610.pgn','utf8'),
+   white:{username:'Bobby_DFischer',rating:606,result:'win'},black:{username:'zanzouuu',rating:610,result:'checkmated'}}
+  await p.goto('https://vanco.local/')
+  await p.evaluate(({item,saved})=>{
+   localStorage.user=item.white.username
+   localStorage.reviewTest=JSON.stringify(saved)
+   localStorage.last=JSON.stringify([item,'reviewTest'])
+  },{item,saved:require('./zanzouuu-610-v9-18.json')})
+  const click=a=>p.click('[data-a="'+a+'"]:visible')
+  await p.reload()
+  await click('resume')
+  await click('bookmark')
+  await p.waitForSelector('.markedGame')
+  await click('home')
+  await p.waitForSelector('.savedMoment')
+  assert.match(await p.innerText('.savedMoment'),/9\.\.\. f6/)
+  console.log('saved on 1.9.3')
+  await p.evaluate(()=>{localStorage.removeItem('last');localStorage.removeItem('reviewTest')})
+  version='1.9.5'
+  await p.reload()
+  await p.waitForSelector('.savedMatch')
+  assert.match(await p.innerText('.savedMatch'),/zanzouuu/)
+  await click('editSaved0')
+  await p.fill('.gameName input','Đổi mã ở trung tâm')
+  await p.click('.gameName button[type=submit]')
+  await p.waitForSelector('.gameName',{state:'detached'})
+  await p.click('.savedMatch')
+  await p.waitForSelector('.depthPicker')
+  await p.keyboard.press('Escape')
+  assert.equal(await p.locator('.savedMatch').count(),1)
+  await p.click('.savedMatch')
+  await click('level10')
+  await p.waitForSelector('.markedGame',{timeout:120000})
+  assert.equal(await p.innerText('.scoreTitle h1'),'Đổi mã ở trung tâm')
+  assert.equal(await p.locator('.brilliantLinks').count(),0)
+  await click('home')
+  await p.reload()
+  await p.waitForSelector('.savedMatch')
+  assert.equal(await p.locator('.savedMoment').count(),0)
+  assert.equal(await p.locator('.savedMatch').count(),1)
+  assert.equal(await p.innerText('.savedMatch b'),'Đổi mã ở trung tâm')
+  await p.click('.savedMatch')
+  await p.waitForSelector('.markedGame')
+  assert.deepEqual(errors,[])
+  console.log('PASS: 1.9.3 -> 1.9.5, name, cancel, refresh grading, reopen with bookmark retained')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,47 @@
+[
+ {
+  "path": ".gdignore",
+  "bytes": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "path": "audition.html",
+  "bytes": 122365,
+  "sha256": "9c9ce0360c30bf62cd401421fae38d6082638fb1cbdf2797e3ec465d5514b2e9"
+ },
+ {
+  "path": "check.json",
+  "bytes": 5438,
+  "sha256": "a88b9728366daa04854df517f69d95c7cf0e6e2b5952156eecaeb8f43e1a8942"
+ },
+ {
+  "path": "master/capture_01.wav",
+  "bytes": 17822,
+  "sha256": "7ef99806da45feedbf43925d6bcd3e3f9890d1b036dddc1d3a924e740f53d9e5"
+ },
+ {
+  "path": "master/check_01.wav",
+  "bytes": 23168,
+  "sha256": "aeb137f67dac331327edf404949a83d5836d6bd3c3447eb854bf7d40c0c906a8"
+ },
+ {
+  "path": "master/mate_01.wav",
+  "bytes": 40016,
+  "sha256": "bca1891e9f2a70e1bea79bdf2e96ad9477169005e35d4c0f9510a27945ba02b8"
+ },
+ {
+  "path": "master/move_01.wav",
+  "bytes": 13016,
+  "sha256": "7e3fecbc60f057264758d12ff343570370e68c2d528d62dfc85f20abbcded53e"
+ },
+ {
+  "path": "report.json",
+  "bytes": 158,
+  "sha256": "644cb89130b14e36daf4bc15fff8fb99e95b8a03ab0ae148285bb095dc6d2112"
+ },
+ {
+  "path": "resolved.json",
+  "bytes": 7915,
+  "sha256": "6adddc2335f77df98d643aead1ac70cec9d78c71418fdb1f51a5d52552842b31"
+ }
+]

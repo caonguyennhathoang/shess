@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="50" fill="#f33636"/>
+<g transform="rotate(-90 50 50)" fill="#181513">
+<path fill-rule="evenodd" d="M30 72Q-5 29 44 34V30H38V20H44V13H56V20H62V30H56V34Q105 29 70 72ZM42 60V48Q23 40 39 60ZM58 60H61Q77 40 58 48Z"/>
+<path d="M23 84V81Q23 72 31 72H69Q77 72 77 81V84Z"/>
+</g></svg>

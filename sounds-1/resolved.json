@@ -1,0 +1,424 @@
+{
+ "schema": "sound-effects/1",
+ "made_by": "sound-effects 0.3.0",
+ "title": "Ván Cờ",
+ "seed": 708077360,
+ "rate": 48000,
+ "level": {
+  "mode": "match",
+  "ceiling_dbtp": -3.0,
+  "target_lufs": -23.81417402902228,
+  "limited_by": "capture_01",
+  "held": true,
+  "next": {
+   "sound": "capture",
+   "rise_db": 1.21,
+   "then": "move_01"
+  }
+ },
+ "flows": [
+  {
+   "name": "Ván đấu",
+   "sounds": [
+    "move",
+    "capture",
+    "check",
+    "mate"
+   ],
+   "gap": 0.24
+  }
+ ],
+ "sounds": [
+  {
+   "id": "move",
+   "category": "ui",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -2.0,
+   "notes": "",
+   "vary": {},
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/move_01.wav",
+     "seed": 17000265702175183344,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -6.1113078776199,
+     "loudness_before_lufs": -19.70286615140238,
+     "true_peak_before_dbtp": 1.9032912144737237,
+     "limited_db": 0.0,
+     "frames": 4324,
+     "layers": [
+      {
+       "source": "modal",
+       "peak_db": -0.9,
+       "peak_s": 0.002
+      },
+      {
+       "source": "modal",
+       "peak_db": -3.9,
+       "peak_s": 0.003
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "modal",
+         "material": "wood",
+         "hardness": 0.55
+        },
+        "pitch": 455,
+        "length": 0.094,
+        "start": 0,
+        "gain_db": 0,
+        "env": {
+         "attack": 0.0005,
+         "decay": 0.0935
+        }
+       },
+       {
+        "source": {
+         "type": "modal",
+         "material": "wood",
+         "hardness": 0.28
+        },
+        "pitch": 192,
+        "length": 0.123,
+        "start": 0.002,
+        "gain_db": -3,
+        "env": {
+         "attack": 0.0005,
+         "decay": 0.1225
+        }
+       }
+      ],
+      "chain": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "capture",
+   "category": "ui",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": 0.0,
+   "notes": "",
+   "vary": {},
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/capture_01.wav",
+     "seed": 9574173355436426120,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 0.25035084058139834,
+     "loudness_before_lufs": -18.96246503550602,
+     "true_peak_before_dbtp": 2.7496491594186017,
+     "limited_db": 6.009999999999996,
+     "frames": 5926,
+     "layers": [
+      {
+       "source": "modal",
+       "peak_db": -2.1,
+       "peak_s": 0.001
+      },
+      {
+       "source": "modal",
+       "peak_db": -0.9,
+       "peak_s": 0.03
+      },
+      {
+       "source": "modal",
+       "peak_db": -2.5,
+       "peak_s": 0.032
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "modal",
+         "material": "wood",
+         "hardness": 0.83
+        },
+        "pitch": 720,
+        "length": 0.06,
+        "start": 0,
+        "gain_db": -2,
+        "env": {
+         "attack": 0.0005,
+         "decay": 0.0595
+        }
+       },
+       {
+        "source": {
+         "type": "modal",
+         "material": "wood",
+         "hardness": 0.55
+        },
+        "pitch": 315,
+        "length": 0.114,
+        "start": 0.03,
+        "gain_db": 0,
+        "env": {
+         "attack": 0.0005,
+         "decay": 0.1135
+        }
+       },
+       {
+        "source": {
+         "type": "modal",
+         "material": "wood",
+         "hardness": 0.55
+        },
+        "pitch": 170,
+        "length": 0.126,
+        "start": 0.031,
+        "gain_db": -2,
+        "env": {
+         "attack": 0.0005,
+         "decay": 0.1255
+        }
+       }
+      ],
+      "chain": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "check",
+   "category": "ui",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": 0.0,
+   "notes": "",
+   "vary": {},
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/check_01.wav",
+     "seed": 16315674128558319618,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -5.4700960379109205,
+     "loudness_before_lufs": -18.34407799111136,
+     "true_peak_before_dbtp": -0.6437891715066067,
+     "limited_db": 0.0,
+     "frames": 7708,
+     "layers": [
+      {
+       "source": "modal",
+       "peak_db": -0.9,
+       "peak_s": 0.002
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.1,
+       "peak_s": 0.012
+      },
+      {
+       "source": "osc",
+       "peak_db": -7.0,
+       "peak_s": 0.04
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "modal",
+         "material": "wood",
+         "hardness": 0.55
+        },
+        "pitch": 487,
+        "length": 0.09,
+        "start": 0,
+        "gain_db": 0,
+        "env": {
+         "attack": 0.0005,
+         "decay": 0.0895
+        }
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": 988,
+        "length": 0.16,
+        "start": 0.009,
+        "gain_db": -6,
+        "env": {
+         "attack": 0.003,
+         "decay": 0.157
+        }
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": 740,
+        "length": 0.14,
+        "start": 0.037,
+        "gain_db": -7,
+        "env": {
+         "attack": 0.003,
+         "decay": 0.137
+        }
+       }
+      ],
+      "chain": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "mate",
+   "category": "ui",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": 0.0,
+   "notes": "",
+   "vary": {},
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/mate_01.wav",
+     "seed": 7609408712494569181,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -8.355906638851748,
+     "loudness_before_lufs": -15.458267390170532,
+     "true_peak_before_dbtp": -0.7181250694648765,
+     "limited_db": 0.0,
+     "frames": 13324,
+     "layers": [
+      {
+       "source": "modal",
+       "peak_db": -0.9,
+       "peak_s": 0.001
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.2,
+       "peak_s": 0.007
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.0,
+       "peak_s": 0.049
+      },
+      {
+       "source": "osc",
+       "peak_db": -5.1,
+       "peak_s": 0.095
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "modal",
+         "material": "wood",
+         "hardness": 0.55
+        },
+        "pitch": 294,
+        "length": 0.131,
+        "start": 0,
+        "gain_db": 0,
+        "env": {
+         "attack": 0.0005,
+         "decay": 0.1305
+        }
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": 784,
+        "length": 0.19,
+        "start": 0.004,
+        "gain_db": -6,
+        "env": {
+         "attack": 0.003,
+         "decay": 0.187
+        }
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": 587,
+        "length": 0.204,
+        "start": 0.046,
+        "gain_db": -6,
+        "env": {
+         "attack": 0.003,
+         "decay": 0.20099999999999998
+        }
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": 392,
+        "length": 0.22,
+        "start": 0.092,
+        "gain_db": -5,
+        "env": {
+         "attack": 0.003,
+         "decay": 0.217
+        }
+       }
+      ],
+      "chain": {}
+     }
+    }
+   ]
+  }
+ ]
+}

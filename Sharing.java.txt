@@ -1,0 +1,43 @@
+ @JavascriptInterface public void copy(String text){
+  runOnUiThread(()->getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Ván Cờ",text)));
+ }
+ byte[] picture;
+ @JavascriptInterface public void picture(String base64,boolean share){
+  if(base64.length()>8000000)return;
+  final byte[] data=android.util.Base64.decode(base64,android.util.Base64.DEFAULT);
+  if(!share){
+   runOnUiThread(()->{picture=data;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/png").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"VanCo.png"),3);});
+   return;
+  }
+  String file=java.util.UUID.randomUUID().toString()+".png";
+  try{
+   File dir=new File(getCacheDir(),"reviews");dir.mkdirs();
+   File[] old=dir.listFiles();
+   if(old!=null)for(File f:old)if(f.lastModified()<System.currentTimeMillis()-86400000L)f.delete();
+   try(FileOutputStream out=new FileOutputStream(new File(dir,file))){out.write(data);}
+   android.net.Uri uri=android.net.Uri.parse("content://vn.vanco.review.images/"+file);
+   Intent send=new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+   send.setClipData(android.content.ClipData.newRawUri("Ván Cờ",uri));
+   runOnUiThread(()->startActivity(Intent.createChooser(send,"Chia sẻ đánh giá ván đấu")));
+  }catch(IOException e){runOnUiThread(()->Toast.makeText(this,"Không thể tạo ảnh",Toast.LENGTH_SHORT).show());}
+ }
+ public static class Images extends android.content.ContentProvider{
+  public boolean onCreate(){return true;}
+  public String getType(android.net.Uri u){return "image/png";}
+  private File file(android.net.Uri u){
+   String n=u.getLastPathSegment();
+   if(n==null||!n.matches("[a-f0-9-]{36}[.]png"))throw new SecurityException();
+   return new File(new File(getContext().getCacheDir(),"reviews"),n);
+  }
+  public android.os.ParcelFileDescriptor openFile(android.net.Uri uri,String mode)throws FileNotFoundException{
+   if(!"r".equals(mode))throw new FileNotFoundException();
+   return android.os.ParcelFileDescriptor.open(file(uri),android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+  }
+  public android.database.Cursor query(android.net.Uri u,String[] p,String s,String[] a,String o){
+   android.database.MatrixCursor c=new android.database.MatrixCursor(new String[]{"_display_name","_size"});
+   c.addRow(new Object[]{"VanCo.png",file(u).length()});return c;
+  }
+  public android.net.Uri insert(android.net.Uri u,android.content.ContentValues v){throw new UnsupportedOperationException();}
+  public int update(android.net.Uri u,android.content.ContentValues v,String s,String[] a){throw new UnsupportedOperationException();}
+  public int delete(android.net.Uri u,String s,String[] a){throw new UnsupportedOperationException();}
+ }

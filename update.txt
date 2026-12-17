@@ -1,0 +1,20 @@
+function go(j,showHint=false){
+ const prev=i-(hint?1:0),target=Math.min(r.moves.length-1,Math.max(0,j))
+ const original=i
+ i=target;hint=showHint
+ if(mode!=='play'||!$('.play')){mode='play';draw();return}
+ const current=i-(hint?1:0),delta=current-prev
+ const next=document.createElement('template')
+ next.innerHTML=board()
+ updateBoard($('.board'),next.content.querySelector('.board'),Math.abs(delta)===1?r.moves[Math.max(current,prev)].move:null,delta<0,flip)
+ $('.meter div').style.height=next.content.querySelector('.meter div').style.height
+ const track=$('.track')
+ track.children[original].classList.remove('active')
+ track.children[i].classList.add('active')
+ $('#graph path:last-child').setAttribute('d','M'+(current+1)*600/r.moves.length+' 0v104')
+ next.innerHTML=play()
+ $('.coach').replaceWith(next.content.querySelector('.coach'))
+ $('[data-a=hint]').lastChild.textContent=hint?'Nước đã đi':'Tốt nhất'
+ $('[data-a=continue]').textContent=i===r.moves.length-1?'Tổng kết':'Tiếp tục'
+ centerMove(track.children[i],Math.abs(delta)<=2)
+}

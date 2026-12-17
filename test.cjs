@@ -1,0 +1,17 @@
+const {chromium}=require('playwright-core')
+;(async()=>{const b=await chromium.launch({channel:'chrome'})
+try{const p=await b.newPage({viewport:{width:1360,height:970},deviceScaleFactor:.65});p.on('pageerror',console.error)
+await p.goto('http://127.0.0.1:17864');await p.click('[data-a=resume]')
+await p.waitForSelector('.stat',{timeout:5000})
+await p.screenshot({path:'pc.png',fullPage:true})
+await p.setViewportSize({width:390,height:844})
+await p.screenshot({path:'mobile.png',fullPage:true})
+await p.click('[data-a=start]');await p.click('.nav [data-a=next]');await p.click('[data-a=hint]')
+await p.screenshot({path:'play.png',fullPage:true})
+await p.click('form button');await p.waitForSelector('.games',{timeout:12000})
+console.log(await p.locator('.games button').count())
+await p.click('[data-a=pick0]');await p.click('.depthPicker [data-a=level10]');await p.waitForSelector('.stat',{timeout:180000})
+console.log((await p.innerText('aside')).slice(0,195))
+}finally{await b.close()}})()
+
+
