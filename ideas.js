@@ -59,7 +59,11 @@ export function idea(e,best=false){
   const center=['e4','d4','e5','d5'].filter(s=>c.attackers(s,m.color).includes(m.to))
   why+=target?', uy hiếp '+piece(target)+'.':center.length?', kiểm soát '+center.join(' và ')+'.':'nb'.includes(m.piece)&&m.from[1]===(m.color==='w'?'1':'8')?' để phát triển quân.':'.'
  }
- if(e.cls==='brilliant'&&!e.sacrifice?.acceptance&&u===e.move.uci){
+ if(e.sacrifice?.drawLine&&u===e.move.uci){
+  why='Thí '+piece(e.sacrifice.pieces[0])+' để cứu hòa. Sau '+line(m.after,e.sacrifice.drawLine)+', bên thí quân hết nước đi hợp lệ nhưng vua không bị chiếu.'
+ }else if(e.promotionProof&&u===e.move.uci){
+  why=cap(why)+ ' Phong hậu kém hơn. Máy tính được biến '+line(f,e.promotionProof.pv)+'.'
+ }else if(e.cls==='brilliant'&&!e.sacrifice?.acceptance&&u===e.move.uci){
   const pcs=e.sacrifice?.pieces||detectSacrifice(f,u)?.pieces||[]
   why=(pcs.length?'Chấp nhận thí '+pcs.map(piece).join(' và ')+'. ':'Đòn thí quân. ')+why
  }
@@ -92,6 +96,7 @@ export function brief(e,best,includeSuggestion=true){
    e.sacrifice.motif==='clearance'?' để mở đường tấn công '+reply.to+' kèm chiếu':''
   return 'Thí '+piece(e.sacrifice.pieces[0])+purpose+'. Nếu '+take.san+', '+(reply.color==='w'?'Trắng':'Đen')+' đáp '+reply.san+next+'.'
  }
+ if(e.promotionProof||e.sacrifice?.drawLine)return why
  if(e.cls==='brilliant')return why+' Stockfish ưu tiên đòn thí này.'
  if(e.cls==='book')return why+' Đây là nước khai cuộc đã có trong sách.'
  return why+(includeSuggestion&&e.bestUci&&e.bestUci!==e.move.uci?' Máy ưu tiên '+e.bestSan+'.':'')
@@ -208,7 +213,7 @@ function bestReason(e,hint){
 export function bubble(r,i,hint){
  const e=r.moves[i]
  const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- if(!hint&&e.cls==='brilliant'&&e.sacrifice?.acceptance)return safe(brief(e,false))
+ if(!hint&&e.cls==='brilliant'&&(e.sacrifice?.acceptance||e.promotionProof||e.sacrifice?.drawLine))return safe(brief(e,false))
  if((hint&&e.bestUci)||e.cls==='best'||e.bestUci===e.move.uci||e.move.isMate)
   return safe(bestReason(e,!!hint&&!!e.bestUci))
  let reason,alternative
@@ -224,4 +229,3 @@ export function bubble(r,i,hint){
  }
  return '<ul class="moveExplanation"><li><strong>Lý do</strong> — '+safe(reason)+'</li><li><strong>Nước tốt hơn</strong> — '+safe(alternative)+'</li></ul>'
 }
-

@@ -1,0 +1,108 @@
+<p align="center"><img src="public/brand/shess.png" width="112" alt="Logo mã mèo Shess" /></p>
+<h1 align="center">Shess</h1>
+<p align="center">Xem lại và phân tích cờ vua trên Windows và Android.<br /><strong>by Shadrowsily</strong></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.vi.md">Tiếng Việt</a></p>
+
+Shess giúp bạn xem lại các ván Chess.com, thử biến và theo dõi quá trình tiến bộ. Stockfish chạy trên thiết bị, kết hợp giải thích tiếng Việt và biểu tượng quân mã lấy cảm hứng từ mèo Shadrowsily.
+
+Repo giữ tên ban đầu `vanco`. Tên ứng dụng hiện tại là **Shess**.
+
+<p align="center"><img src="docs/assets/home.png" width="300" alt="Trang chủ Shess với dữ liệu minh họa" /></p>
+
+## Tải xuống
+
+Tải APK Android hoặc ZIP Windows tại [Releases](https://github.com/caonguyennhathoang/vanco/releases/latest).
+
+| Nền tảng | Yêu cầu | Bắt đầu |
+| --- | --- | --- |
+| Windows | Windows x64 và Microsoft Edge WebView2 Runtime | Giải nén toàn bộ ZIP, chạy `Shess.exe` |
+| Android | Android 10 trở lên, Android System WebView được cập nhật | Cài APK |
+
+Cài đè bản Android chính thức để giữ dữ liệu. Package Android và thư mục dữ liệu Windows vẫn dùng tên Ván Cờ trước đây để tương thích. Gỡ ứng dụng hoặc xóa bộ nhớ ứng dụng có thể làm mất các bản phân tích đã lưu.
+
+## Tính năng
+
+- Tìm ván công khai trên Chess.com và phân tích ở mức 10, 12, 14 hoặc 18.
+- Phát lại nước đi, xem biểu đồ đánh giá và thử phương án trên bàn phân tích.
+- Đọc giải thích cục bộ về sai lầm, cơ hội bị bỏ lỡ và đòn thí quân.
+- Quét lịch sử, xem thống kê theo chế độ, thời gian và màu quân.
+- Mở nước Thiên tài trong màn xem lại đầy đủ, có đối thủ và thông tin ván.
+- Lưu ván đáng nhớ, xuất ảnh đánh giá hoặc video.
+- Xem tên khai cuộc Chess.com gắn vào ván. Ván thiếu dữ liệu nguồn dùng thư viện cục bộ.
+
+Lượt quét lịch sử dùng mức 12 cho các ván chưa phân tích và tận dụng kết quả đã lưu nếu phiên bản chấm chưa đổi. Khi thuật toán chấm cập nhật, các ván liên quan được đưa vào lượt phân tích lại. Tên khai cuộc có thể cập nhật mà không cần chạy lại engine.
+
+Phân loại nước đi và điểm chính xác do Shess tính cục bộ, có thể khác Game Review của Chess.com. Nhãn khai cuộc từ API công khai cũng có thể khác tên ngắn trên danh sách ván của website.
+
+## Quyền riêng tư
+
+Shess không hỏi mật khẩu Chess.com và không đăng nhập tài khoản của bạn. Ứng dụng lấy dữ liệu ván và hồ sơ công khai. Bản phân tích, ván yêu thích và tiến trình quét nằm trong bộ nhớ WebView trên thiết bị.
+
+Máy chủ phát triển chỉ lắng nghe loopback, phục vụ tài nguyên ứng dụng và các yêu cầu Chess.com được cho phép. Bản Windows và Android dùng bộ phục vụ WebView cục bộ của từng nền tảng. Shess không cần backend đám mây, cơ sở dữ liệu tài khoản hay dịch vụ analytics.
+
+Ván minh họa đi kèm là dữ liệu giả lập, không chứa lịch sử cá nhân. Mã nguồn và gói cài đặt không kèm khóa ký, mật khẩu, token tài khoản, hồ sơ cache hoặc dữ liệu thử từ các ván cá nhân. Phạm vi rà soát và hướng dẫn báo lỗi nằm trong [SECURITY.md](SECURITY.md).
+
+## Chạy từ mã nguồn
+
+Cần Node.js 22 trở lên.
+
+~~~sh
+npm ci
+npm run build
+npm start
+~~~
+
+Mở `http://127.0.0.1:17864/`. Chạy build lại sau khi sửa JavaScript. Giao diện hiện dùng tiếng Việt.
+
+~~~sh
+npm test
+npm run check:secrets
+npm run test:ui
+~~~
+
+Kiểm thử giao diện mặc định dùng Google Chrome đã cài trên máy. Để dùng Chromium của Playwright, chạy `npx playwright-core install chromium` và đặt `SHESS_BROWSER=chromium`. Kiểm thử dùng vùng lưu trình duyệt riêng và dữ liệu tài nguyên mô phỏng.
+
+### Build Windows
+
+Tải WebView2 SDK qua gói NuGet của Microsoft và giải nén ngoài Git. Truyền đường dẫn tới thư mục SDK đã giải nén.
+
+~~~powershell
+npm run build
+./desktop.ps1 -WebViewSdk C:/toolchains/webview2
+~~~
+
+Script dùng C# compiler của .NET Framework trên Windows. Kết quả nằm trong `releases/`, được loại khỏi Git.
+
+### Build Android
+
+Cần JDK và thư mục toolchain có Android API 35 tại `android-35/android.jar`, Android build-tools tại `android-15/` và Eclipse Java compiler tại `ecj.jar`. Tên thư mục `android-15` được giữ từ trước, target SDK hiện là 35.
+
+~~~powershell
+npm run build
+./android.ps1 -Sdk C:/toolchains/android -JavaBin C:/toolchains/jdk/bin
+~~~
+
+Script giữ khóa ký ngoài repo. Bản dùng khóa mới không thể cài đè APK chính thức. Nếu phân phối bản tự build, hãy sao lưu riêng khóa ký để duy trì cập nhật.
+
+## Cấu trúc mã nguồn
+
+| Thành phần | Vai trò |
+| --- | --- |
+| `app.js`, `home.js`, `player.js` | Điều hướng, tìm người chơi và xem lại |
+| `engine.js`, `sacrifice.js` | Phân tích và chấm nước đi cục bộ |
+| `scan*.js`, `chess-opening.js` | Lịch sử, thống kê và tên khai cuộc |
+| `coach.js`, `lab.js`, `library.js` | Giải thích, thử biến và lưu ván |
+| `card.js`, `replay.js`, `video.js` | Xuất ảnh và video |
+| `server.cjs` | Máy chủ phát triển loopback |
+| `Desktop.cs`, `Main.java` | Bộ chạy WebView Windows và Android |
+| `upstream/` | Các mô-đun phân tích bên thứ ba Shess sử dụng |
+| `public/` | Tài nguyên, engine, sách khai cuộc và ván minh họa |
+| `branding/` | Logo và thông tin nhận diện Shess |
+
+Xem thêm [kiến trúc](docs/ARCHITECTURE.md), [hướng dẫn đóng góp](CONTRIBUTING.md) và [lịch sử thay đổi](CHANGELOG.md).
+
+## Trạng thái và ghi nhận nguồn
+
+Menu cảm ứng đã được kiểm tra bằng mô phỏng thao tác chạm trong trình duyệt. Việc này chưa thay thế kiểm thử trên chính thiết bị Android của bạn. Tốc độ phân tích phụ thuộc phần cứng, độ dài ván và độ sâu. Xuất video phụ thuộc codec WebView hỗ trợ.
+
+Mã dự án dùng [GPL-3.0-or-later](LICENSE). Shess sử dụng mô-đun từ [What's This Position](https://github.com/acunli/whatsthisposition), Stockfish, chess.js, Mediabunny và các thành phần khác. Xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) để biết nguồn và tình trạng tài nguyên hình ảnh.

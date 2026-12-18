@@ -1,15 +1,17 @@
 {
-  "name": "vanco",
-  "version": "1.0.0",
-  "description": "",
+  "name": "shess",
+  "version": "1.12.1",
+  "description": "Local chess game review for Windows and Android by Shadrowsily",
   "main": "server.cjs",
   "scripts": {
-    "test": "node test.cjs",
     "start": "node server.cjs",
-    "build": "build.cmd"
+    "build": "node scripts/build.cjs",
+    "test": "node test-offer-rules.cjs && node test-opening-groups.cjs && node tests/server.cjs",
+    "test:ui": "node test-mobile-tap.cjs && node test-shess-media.cjs",
+    "check:secrets": "node scripts/check-secrets.cjs"
   },
   "keywords": [],
-  "author": "",
+  "author": "Shadrowsily",
   "license": "GPL-3.0-or-later",
   "type": "commonjs",
   "dependencies": {
@@ -20,5 +22,12 @@
     "mediabunny": "^1.66.8",
     "playwright-core": "^1.66.0",
     "stockfish": "^19.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/caonguyennhathoang/vanco.git"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

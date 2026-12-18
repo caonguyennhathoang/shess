@@ -31,7 +31,7 @@ export function lab({r,item,ply,flip,depth,fmt,practice=false,explain=false,onAt
  const opt=(k,text)=>'<button data-op="'+k+'">'+text+'</button>'
  body.innerHTML='<div class="lab"><div class="labboard"></div><div class="enginepanel"><div class="players"></div><div class="labmeter"><div></div><b></b></div><div class="pvs"></div></div><div class="below"><div class="situation"></div><div class="labnav">'+opt('base','Ván gốc')+opt('back','Lùi')+opt('next','Tiếp')+opt('turn','Đảo bàn')+'</div><div class="feedback" aria-live="polite"></div><div class="options"></div><div class="database"></div></div></div>'
  if(!demo){
-  const openings=sideOpenings(r)
+  const openings=sideOpenings(r,item)
   const profiles=[item.white,item.black].map((p,i)=>{
    const box=document.createElement('div'),book=document.createElement('small')
    box.textContent=p.username

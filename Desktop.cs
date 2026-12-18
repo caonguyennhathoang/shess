@@ -10,8 +10,8 @@ using Microsoft.Web.WebView2.WinForms;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 
-[assembly:System.Reflection.AssemblyVersion("1.7.0.0")]
-[assembly:System.Reflection.AssemblyProduct("Ván Cờ")]
+[assembly:System.Reflection.AssemblyVersion("1.12.1.0")]
+[assembly:System.Reflection.AssemblyProduct("Shess")]
 class VanCo : Form {
  const string Origin="https://vanco.local/";
  readonly WebView2 view=new WebView2();
@@ -25,7 +25,7 @@ class VanCo : Form {
  }
  VanCo(bool testing){
   test=testing;
-  Text="Ván Cờ";
+  Text="Shess";
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   BackColor=Color.FromArgb(19,21,19);
   MinimumSize=new Size(420,600);
@@ -41,7 +41,7 @@ class VanCo : Form {
  async void Init(object sender,EventArgs e){
   try{
    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-   http.DefaultRequestHeaders.UserAgent.ParseAdd("VanCo/1.7 (local game analysis)");
+   http.DefaultRequestHeaders.UserAgent.ParseAdd("Shess/1.12.1 (local game analysis)");
    string storage=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VanCo",test?"TestView":"Desktop");
    var env=await CoreWebView2Environment.CreateAsync(null,storage);
    await view.EnsureCoreWebView2Async(env);
@@ -61,14 +61,14 @@ class VanCo : Form {
     await Wait("document.querySelector('.stat')");
     await core.ExecuteScriptAsync("document.querySelector('[data-a=lab]').click()");
     await Wait("document.querySelector('.pvs button')");
-    await core.ExecuteScriptAsync("window.vanBack();window.vanBack();document.querySelector('.lookup input').value='BobbyD_Fischer';document.querySelector('.lookup button').click()");
+    await core.ExecuteScriptAsync("window.vanBack();window.vanBack();document.querySelector('.lookup input').value='Hikaru';document.querySelector('.lookup button').click()");
     await Wait("document.querySelector('.gameRow')");
     Close();
    }
   }catch(Exception ex){
    Environment.ExitCode=1;
    if(test)File.WriteAllText(Path.Combine(Application.StartupPath,"desktop-error.txt"),ex.ToString());
-   else MessageBox.Show("Không mở được Ván Cờ. "+ex.Message);
+   else MessageBox.Show("Không mở được Shess. "+ex.Message);
    Close();
   }
  }

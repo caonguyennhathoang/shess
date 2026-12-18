@@ -1,9 +1,10 @@
 import {phase as phaseOf} from './stats'
 import {panel} from './panel'
 import {lab} from './lab'
-import {brief,describe,idea,glossary,line} from './ideas'
+import {brief,describe,idea,glossary,line,bubble} from './ideas'
 import {getBrowserEngine} from './upstream/src/lib/engine/browser'
 import {gradingVersion} from './sacrifice'
+import {syncChessOpening} from './chess-opening'
 import {mateTechniqueLoss} from './upstream/src/lib/review/accuracy'
 const errors=['blunder','miss','mistake','inaccuracy']
 let db,failed=false
@@ -17,15 +18,28 @@ function store(){
 }
 export async function record(item,r,onlyNew=false){
  if(!item.url||!r?.moves?.length)return
+ syncChessOpening(item,r)
  try{
   const conn=await store(),tx=conn.transaction('games','readwrite'),s=tx.objectStore('games')
-  tx.onabort=()=>failed=true
-  const game={item:{url:item.url,pgn:item.pgn,white:item.white,black:item.black,end_time:item.end_time},r}
-  if(!onlyNew)s.put(game)
-  else{const q=s.get(item.url);q.onsuccess=()=>{
-   if(!q.result||(r.gradingVersion===gradingVersion&&q.result.r?.gradingVersion!==gradingVersion))s.put(game)
-  }}
- }catch{failed=true}
+  const completed=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)})
+  const game={item:{url:item.url,pgn:item.pgn,white:item.white,black:item.black,end_time:item.end_time,time_class:item.time_class,rules:item.rules,eco:item.eco},r}
+  let changed=false,savedGame=game
+  const q=s.get(item.url)
+  q.onsuccess=()=>{
+   const old=q.result?.r
+   if(!old||old.gradingVersion!==gradingVersion&&r.gradingVersion===gradingVersion||
+     old.gradingVersion===r.gradingVersion&&(r.depth>(old.depth||0)||!onlyNew&&r.depth===old.depth)){
+    s.put(game);changed=true
+   }else if(syncChessOpening(item,old)){
+    savedGame={...q.result,r:old}
+    savedGame.item={...savedGame.item,eco:item.eco||savedGame.item.eco}
+    s.put(savedGame);changed=true
+   }
+  }
+  await completed
+  if(changed)dispatchEvent(new CustomEvent('vanco-reviewed',{detail:savedGame}))
+  return true
+ }catch{failed=true;return false}
 }
 export function migrate(items){
  for(const item of items)for(const d of [18,14,12,10]){
@@ -94,10 +108,10 @@ export function coach({item,r,i,user,fmt,types,badge,esc,go,overview}){
   const e=r.moves[i],m=e.move,top=!m.isMate&&e.cls!=='brilliant'&&e.bestUci&&e.bestUci!==m.uci
   const before=fmt(r.scores[i]),after=fmt(r.scores[i+1])
   const reason={mate:'Bạn đã bỏ qua một chuỗi chiếu hết.',material:'Bạn bỏ lỡ cơ hội giành thêm vật chất.',win:'Bạn bỏ lỡ cơ hội giành ưu thế thắng.',error:'Đối thủ vừa đi sai nhưng bạn chưa tận dụng được.'}[e.missed?.kind]
-  box.innerHTML='<header>'+badge(e.cls)+'<b>'+label(m)+' · '+types[e.cls][0]+'</b></header><p>'+brief(e,false)+'</p>'+
-   '<div class="impact">'+before+' → '+after+'</div>'+
+  box.innerHTML='<header>'+badge(e.cls)+'<b>'+label(m)+' · '+types[e.cls][0]+'</b></header>'+
+   '<div class="impact">'+before+' → '+after+'</div><h3>Lý do và phương án tốt hơn</h3>'+bubble(r,i,false)+
    (reason?'<p>'+reason+'</p>':'')+basis(e,fmt)+
-   (e.sacrifice?.acceptance?'<h3>Vì sao là nước thiên tài?</h3><p>'+idea(e,false).why+' '+(e.bestUci===m.uci?'Đây cũng là lựa chọn đầu tiên của máy.':'Máy ưu tiên '+e.bestSan+', nhưng '+m.san+' vẫn có đủ bù đắp cho quân thí.')+'</p>':e.cls==='brilliant'?'<h3>Vì sao là nước thiên tài?</h3><p>Máy chọn chính nước thí quân này. '+(e.quietLine?'Nếu giữ quân bằng '+line(m.fenBefore,e.quietLine.pv)+' thì điểm chỉ còn '+fmt(e.quietLine.eval)+', kém hơn cho bên đi.':'Trong các phương án được xét, máy không tìm được nước giữ quân hiệu quả tương đương.')+'</p>':'')+
+   (e.sacrifice?.drawLine?'<h3>Thí quân cứu hòa</h3><p>'+idea(e).why+'</p>':e.promotionProof?'<h3>Vì sao không phong hậu?</h3><p>'+idea(e).why+' Điểm nếu phong hậu là '+fmt(e.promotionProof.eval)+'.</p>':e.sacrifice?.acceptance?'<h3>Vì sao là nước thiên tài?</h3><p>'+idea(e,false).why+' '+(e.bestUci===m.uci?'Đây cũng là lựa chọn đầu tiên của máy.':'Máy ưu tiên '+e.bestSan+', nhưng '+m.san+' vẫn có đủ bù đắp cho quân thí.')+'</p>':e.cls==='brilliant'?'<h3>Vì sao là nước thiên tài?</h3><p>Máy chọn chính nước thí quân này. '+(e.quietLine?'Nếu giữ quân bằng '+line(m.fenBefore,e.quietLine.pv)+' thì điểm chỉ còn '+fmt(e.quietLine.eval)+', kém hơn cho bên đi.':'Trong các phương án được xét, máy không tìm được nước giữ quân hiệu quả tương đương.')+'</p>':'')+
    (top?'<h3>Vì sao nên đi '+e.bestSan+'?</h3><p>'+idea(e,true).why+'</p>':'')+
    '<div class="lines" aria-live="polite"></div><div class="actions">'+btn('test','Thử lại')+btn('explore','Thử biến khác')+'</div>'
   const lines=box.querySelector('.lines'),id=serial
@@ -114,6 +128,11 @@ export function coach({item,r,i,user,fmt,types,badge,esc,go,overview}){
    const path=required&&pv[0]!==required?[required]:pv.slice(0,6)
    lines.insertAdjacentHTML('beforeend','<h3>'+title+'</h3><div class="variation">'+line(f,path)+'</div><p>'+describe(f,path)+'</p>')
   }
+  show('Đối thủ có thể đáp lại thế nào?',m.fenAfter,e.replyPV)
+  if(e.promotionProof)show('Nếu phong hậu',m.fenBefore,e.promotionProof.pv)
+  if(e.sacrifice?.drawLine)show('Nếu nhận quân thí',m.fenAfter,e.sacrifice.drawLine)
+  if(e.sacrifice?.acceptance)show('Nếu đối thủ nhận quân thí',m.fenAfter,e.sacrifice.acceptance)
+  if(e.quietLine?.pv?.length)show('Nếu giữ quân thay vì thí',m.fenBefore,e.quietLine.pv)
   if(top)show('Phương án đề xuất',m.fenBefore,e.bestPV,e.bestUci)
  }
  function guide(){
@@ -177,3 +196,23 @@ export function coach({item,r,i,user,fmt,types,badge,esc,go,overview}){
  })
 }
 
+
+export async function visitReviews(visit){
+ const conn=await store()
+ return new Promise((resolve,reject)=>{
+  const q=conn.transaction('games').objectStore('games').openCursor()
+  q.onerror=()=>reject(q.error)
+  q.onsuccess=()=>{
+   if(!q.result)return resolve()
+   try{visit(q.result.value);q.result.continue()}catch(e){reject(e)}
+  }
+ })
+}
+export async function reviewByUrl(url){
+ const conn=await store()
+ return new Promise((resolve,reject)=>{
+  const q=conn.transaction('games').objectStore('games').get(url)
+  q.onerror=()=>reject(q.error)
+  q.onsuccess=()=>resolve(q.result)
+ })
+}

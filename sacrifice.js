@@ -6,7 +6,7 @@ import {expectedScore,decisiveSlope,expectedScoreAt} from './upstream/src/lib/re
 import {reviewNodes} from './upstream/src/lib/review/depths'
 
 // All scores are from the mover's perspective. These are local policy choices.
-export const gradingVersion=10
+export const gradingVersion=11
 const eligible=new Set(['best','great','excellent','good','inaccuracy'])
 const NEAR_BEST=.02, TRAP_GAIN=.05, CLEAR_EDGE=.75, DECIDED=.93
 // A losing offer never qualifies, even if accepting it gets the opponent mated.
@@ -227,6 +227,10 @@ function combination(m,offer,line,trap,critical){
  const newDefense=offer.repeated&&reply.from===m.to&&reply.to===take.to&&
   val(reply.captured)<risk&&!new Chess(m.fenBefore).attackers(take.to,m.color).includes(m.from)
  if(offer.repeated&&!trap&&!mate&&!newDefense)return
+ // Leaving the same exchange on the board for several turns does not
+ // create a new offer. Keep new intermediate moves and mating tactics.
+ if(offer.repeated&&!mate&&!newDefense&&m.to!==take.to&&reply.to===take.to&&reply.from!==m.to&&
+    new Chess(m.fenBefore).attackers(take.to,m.color).includes(reply.from))return
  if(mate)return 'matingAttack'
  if(simpleCounterTrade(m,take,reply))return
  if(offer.pinned&&critical)return 'pinnedDefense'
@@ -333,6 +337,46 @@ async function verifyCombination(e,previous,rating,depth,search){
  }
 }
 
+// A capture ending the game by stalemate has no second ply to verify.
+function escapeByStalemate(e){
+ const m=e.move,take=e.replyLine?.pv[0]
+ if(!take||!eligible.has(e.cls)||m.uci!==e.bestUci||m.promotion||!e.secondLine?.eval||
+    e.evalAfter.kind!=='cp'||e.evalAfter.cp!==0||e.evalBefore.kind!=='cp'||e.evalBefore.cp!==0||
+    expectedScore(e.secondLine.eval,m.color)>.35||!e.bestLine?.pv[1])return
+ const c=new Chess(m.fenAfter)
+ let t
+ try{t=c.move(take)}catch{return}
+ if(t.to!==m.to||!t.captured||t.captured==='p'||(PIECE_VALUE[m.captured]||0)>=PIECE_VALUE[t.captured]||!c.isStalemate())return
+ const other=new Chess(m.fenAfter)
+ try{other.move(e.bestLine.pv[1])}catch{return}
+ if(!other.isStalemate())return
+ e.sacrifice={pieces:[{color:m.color,type:t.captured,square:t.to}],motif:'stalemate',drawLine:[take]}
+ e.cls='brilliant'
+}
+
+// A lower promotion can win a tempo or avoid stalemate without offering a piece.
+// Require a unique benefit over BOTH the next best move and a queen on this square.
+async function underpromotion(e,rating,depth,search){
+ const m=e.move
+ if(!['n','r','b'].includes(m.promotion)||m.uci!==e.bestUci||!eligible.has(e.cls)||e.loss>.02)return
+ const d=Math.max(16,depth),q=m.uci.slice(0,4)+'q'
+ const query=(fen,multipv,searchmoves)=>search({fen,multipv,depth:d,nodes:reviewNodes(d),searchmoves,fresh:true})
+ const [first,second]=await query(m.fenBefore,2)
+ const valid=l=>l?.pv?.length&&(l.depth>=d||l.eval.kind==='mate'&&l.eval.moves<=2)
+ if(!valid(first)||!valid(second)||first.pv[0]!==m.uci||second.pv[0]===m.uci)return
+ const queen=second.pv[0]===q?second:(await query(m.fenBefore,1,[q]))[0]
+ if(!valid(queen)||queen.pv[0]!==q)return
+ const defense=m.isMate?first:(await query(m.fenAfter,1))[0]
+ if(!valid(defense))return
+ const score=ev=>expectedScoreAt(ev,m.color,decisiveSlope(rating))
+ const held=Math.min(score(first.eval),score(defense.eval),score(e.evalAfter))
+ const other=Math.max(score(second.eval),score(queen.eval))
+ if(held<.48||other>=DECIDED||held-other<.09)return
+ e.cls='brilliant'
+ e.sacrifice=null
+ e.promotionProof={pv:queen.pv.slice(0,4),eval:queen.eval}
+}
+
 export async function verifyOffer(e,previous,rating,depth,search){
  const cache=new Map()
  const lookup=req=>{
@@ -341,6 +385,8 @@ export async function verifyOffer(e,previous,rating,depth,search){
   return cache.get(key)
  }
  await verifyDirect(e,previous,rating,depth,lookup)
+ if(e.cls!=='brilliant')escapeByStalemate(e)
+ if(e.move.promotion&&e.move.promotion!=='q')await underpromotion(e,rating,depth,lookup)
  if(e.cls!=='brilliant')await verifyCombination(e,previous,rating,depth,lookup)
 }
 

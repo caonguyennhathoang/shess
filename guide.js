@@ -1,5 +1,5 @@
 const meaning={
- brilliant:'Một nước thí quân mạnh, có cơ sở chiến thuật.',
+ brilliant:'Một đòn thí quân có cơ sở hoặc nước phong xe, tượng, mã vượt trội so với phong hậu.',
  great:'Nước then chốt giúp giữ lợi thế, thoát hiểm hoặc tận dụng sai lầm của đối thủ để chiếu hết.',
  best:'Lựa chọn hàng đầu của máy ở độ sâu đang phân tích.',
  excellent:'Hiệu quả gần ngang nước tốt nhất.',

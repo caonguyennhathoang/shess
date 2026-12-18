@@ -88,4 +88,3 @@ export function centerMove(el,smooth){
  if(!horizontal&&smooth&&Math.abs(dist-t.scrollTop)<t.clientHeight*.3)return
  t.scrollTo({left:horizontal?dist:0,top:horizontal?0:dist,behavior:smooth&&!reduced.matches?'smooth':'instant'})
 }
-

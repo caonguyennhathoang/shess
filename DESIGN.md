@@ -1,1 +1,0 @@
-Nunito 700–950. Ink #131513, white #ffffff, leaf #81b64c, sage #779556, ivory #eeeed2. Desktop [board | score or moves]. Mobile [score] then [coach / board / moves]. Replace a generic dashboard with centered score columns mirrored around move symbols. Left align classification names.

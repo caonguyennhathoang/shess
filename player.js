@@ -1,6 +1,6 @@
 import {remember} from './home'
 import {gradingVersion} from './sacrifice'
-import {ArrowLeft,Search,Star,Timer,Zap,Flame,Sun,ChevronRight,History} from 'lucide'
+import {ChartNoAxesCombined,ArrowLeft,Search,Star,Timer,Zap,Flame,Sun,ChevronRight,History} from 'lucide'
 
 const formats={rapid:['Nhanh',Timer,'#96cb56'],blitz:['Chớp',Zap,'#ffd54a'],bullet:['Siêu chớp',Flame,'#ff9655'],daily:['Hằng ngày',Sun,'#76bade']}
 const cache=new Map()
@@ -113,7 +113,7 @@ export function playerView({box,user,get,esc,icon,button,avatars,migrate,run,dep
   const head=full?'<div class="archiveHead">'+button('profile',icon(ArrowLeft,25),'Hồ sơ')+'<h1>Lịch sử ván đấu</h1>'+button('filter',icon(Search,24),'Tìm đối thủ')+'</div>'+
    '<div class="filters"><select aria-label="Tháng">'+months.map(m=>'<option value="'+m+'" '+(m===month?'selected':'')+'>'+m.slice(5)+'/'+m.slice(0,4)+'</option>').join('')+'</select><select aria-label="Thể loại"><option value="">Tất cả</option>'+Object.entries(formats).map(([k,[v]])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div><input type="search" aria-label="Tìm đối thủ" placeholder="Tên đối thủ" hidden>':
    button('history',icon(History,21)+'Lịch sử ván đấu'+icon(ChevronRight),'Lịch sử ván đấu','green historyLink')
-  archive.innerHTML=head+'<div class="games"></div>'
+  archive.innerHTML=head+button('scanStats',icon(ChartNoAxesCombined,20)+'Thống kê lịch sử','','statsLink')+'<div class="games"></div>'
   if(full){
    const [dates,speeds]=archive.querySelectorAll('select')
    dates.onchange=()=>load(dates.value)

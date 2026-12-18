@@ -28,7 +28,7 @@ export async function encode(canvas,seconds,paint,signal,track){
    }
    await output.finalize()
    const ext=mp4?'mp4':'webm'
-   return new File([target.buffer],'VanCo.'+ext,{type:'video/'+ext})
+   return new File([target.buffer],'Shess.'+ext,{type:'video/'+ext})
   }catch(e){
    await output.cancel().catch(()=>{})
    signal.throwIfAborted()
@@ -70,7 +70,7 @@ export async function encode(canvas,seconds,paint,signal,track){
   signal.throwIfAborted()
   if(!parts.length)throw Error('Không ghi được video.')
   const type=mime.split(';')[0]
-  return new File(parts,'VanCo.'+type.split('/')[1],{type})
+  return new File(parts,'Shess.'+type.split('/')[1],{type})
  }finally{stopSounds?.();context?.close();stream.getTracks().forEach(t=>t.stop())}
 }
 
@@ -96,7 +96,7 @@ export async function deliver(file,share,signal){
   }catch(e){host.cancelMovie();throw e}
  }
  if(share&&navigator.canShare?.({files:[file]})){
-  await navigator.share({files:[file],title:'Ván Cờ'})
+  await navigator.share({files:[file],title:'Shess'})
   return 'Đã mở chia sẻ.'
  }
  const a=document.createElement('a')

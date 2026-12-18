@@ -27,8 +27,8 @@ export function checkpoints(r,types){
 
 const ink='#f5f6ee',lime='#bce88c',muted='#bcc6b7'
 const index=s=>8*(8-Number(s[1]))+s.charCodeAt(0)-97
-export function replay(canvas,{r,item,pieces,photos,flip,types,symbols,marks,num,fmt,crown}){
- const opening=sideOpenings(r)
+export function replay(canvas,{r,item,pieces,photos,flip,types,symbols,marks,num,fmt,crown,brand}){
+ const opening=sideOpenings(r,item)
  const ctx=canvas.getContext('2d',{alpha:false}),states=timeline(r.moves),n=r.moves.length
  const scores=checkpoints(r,types),tips=new Map(),players=[item.white,item.black]
  const resultMarks=mateMarks(new Chess(r.moves[n-1].move.fenAfter),flip)
@@ -243,7 +243,8 @@ export function replay(canvas,{r,item,pieces,photos,flip,types,symbols,marks,num
     if(bottom-y>148)recent(pad,y+92,w-2*pad,bottom-y-92,done)
    }
   }
-  text('Ván Cờ',pad,h-24,24,lime)
+  if(brand)ctx.drawImage(brand,pad,h-42,34,34)
+  text('Shess',pad+(brand?39:0),h-24,24,lime)
   rect(145,h-27,w-348,6,'#424a40',3)
   rect(145,h-27,(w-348)*fraction,6,lime,3)
   const result=done===n?(item.white.result==='win'?'1–0':item.black.result==='win'?'0–1':'½–½'):''

@@ -158,4 +158,3 @@ async function check(changes,result,expected=false){
  assert.deepEqual(offers({move:move(c.fen(),'b5c6')}),[])
  console.log('PASS')
 })()
-

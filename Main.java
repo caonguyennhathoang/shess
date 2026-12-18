@@ -46,14 +46,14 @@ public class Main extends Activity{
     try{
      if(p.matches("pub/player/[a-z0-9_-]{1,50}(/stats|/games/(archives|[0-9]{4}/[0-9]{2}))?")){
       HttpURLConnection h=(HttpURLConnection)new URL("https://api.chess.com/"+p).openConnection();
-      h.setRequestProperty("User-Agent","VanCo/1.0 (local game analysis)");
+      h.setRequestProperty("User-Agent","Shess/1.12.1 (local game analysis)");
       h.setConnectTimeout(12000);h.setReadTimeout(25000);
       if(!p.contains("/games/")&&!p.endsWith("/stats")){
        org.json.JSONObject profile=new org.json.JSONObject(read(h));
        long id=profile.optLong("player_id",-1);
        if(id>0&&profile.optString("avatar","").isEmpty())try{
         HttpURLConnection page=(HttpURLConnection)new URL("https://www.chess.com/member/"+p.substring(11)).openConnection();
-        page.setRequestProperty("User-Agent","VanCo/1.0 (local game analysis)");
+        page.setRequestProperty("User-Agent","Shess/1.12.1 (local game analysis)");
         page.setConnectTimeout(6500);page.setReadTimeout(6500);
         java.util.regex.Matcher m=java.util.regex.Pattern.compile("https://images[.]chesscomfiles[.]com/uploads/v1/user/"+id+"[.][\\w.@-]+[.](?:png|jpg|jpeg|webp)").matcher(read(page));
         if(m.find())profile.put("avatar",m.group());
@@ -65,7 +65,7 @@ public class Main extends Activity{
      if(p.equals("data/masters-book.bin.gz"))p="data/masters-book.pack";
      if(p.isEmpty())p="index.html";
      if(p.contains(".."))throw new IOException();
-     String type=p.endsWith(".html")?"text/html":p.endsWith(".js")?"text/javascript":p.endsWith(".css")?"text/css":p.endsWith(".svg")?"image/svg+xml":p.endsWith(".woff2")?"font/woff2":p.endsWith(".wasm")?"application/wasm":p.endsWith(".json")?"application/json":"application/octet-stream";
+     String type=p.endsWith(".html")?"text/html":p.endsWith(".js")?"text/javascript":p.endsWith(".css")?"text/css":p.endsWith(".png")?"image/png":p.endsWith(".ico")?"image/x-icon":p.endsWith(".svg")?"image/svg+xml":p.endsWith(".woff2")?"font/woff2":p.endsWith(".wasm")?"application/wasm":p.endsWith(".json")?"application/json":"application/octet-stream";
      return new WebResourceResponse(type,type.startsWith("text/")?"utf-8":null,getAssets().open(p));
     }catch(Exception e){return new WebResourceResponse("application/json","utf-8",new ByteArrayInputStream("{\"error\":\"Kiểm tra tên người chơi và kết nối mạng rồi thử lại.\"}".getBytes()));}
    }
@@ -82,17 +82,17 @@ public class Main extends Activity{
   }finally{conn.disconnect();}
  }
  @JavascriptInterface public void save(String data){
-  runOnUiThread(()->{pending=data; startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"VanCo.json"),2);});
+  runOnUiThread(()->{pending=data; startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"Shess.json"),2);});
  }
  @JavascriptInterface public void copy(String text){
-  runOnUiThread(()->getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Ván Cờ",text)));
+  runOnUiThread(()->getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Shess",text)));
  }
  byte[] picture;
  @JavascriptInterface public void picture(String base64,boolean share){
   if(base64.length()>8000000)return;
   final byte[] data=android.util.Base64.decode(base64,android.util.Base64.DEFAULT);
   if(!share){
-   runOnUiThread(()->{picture=data;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/png").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"VanCo.png"),3);});
+   runOnUiThread(()->{picture=data;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/png").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"Shess.png"),3);});
    return;
   }
   String file=java.util.UUID.randomUUID().toString()+".png";
@@ -103,7 +103,7 @@ public class Main extends Activity{
    try(FileOutputStream out=new FileOutputStream(new File(dir,file))){out.write(data);}
    android.net.Uri uri=android.net.Uri.parse("content://vn.vanco.review.images/"+file);
    Intent send=new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-   send.setClipData(android.content.ClipData.newRawUri("Ván Cờ",uri));
+   send.setClipData(android.content.ClipData.newRawUri("Shess",uri));
    runOnUiThread(()->startActivity(Intent.createChooser(send,"Chia sẻ đánh giá ván đấu")));
   }catch(IOException e){runOnUiThread(()->Toast.makeText(this,"Không thể tạo ảnh",Toast.LENGTH_SHORT).show());}
  }
@@ -140,12 +140,12 @@ public class Main extends Activity{
      android.net.Uri uri=android.net.Uri.parse("content://vn.vanco.review.images/"+file.getName());
      Intent send=new Intent(Intent.ACTION_SEND).setType("video/"+ext)
       .putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-     send.setClipData(android.content.ClipData.newRawUri("Ván Cờ",uri));
+     send.setClipData(android.content.ClipData.newRawUri("Shess",uri));
      startActivity(Intent.createChooser(send,"Chia sẻ video"));
     }else{
      pendingMovie=file;
      startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("video/"+ext)
-      .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"VanCo."+ext),4);
+      .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"Shess."+ext),4);
     }
    }catch(Exception ex){file.delete();pendingMovie=null;Toast.makeText(this,"Không thể mở trình chia sẻ video",Toast.LENGTH_SHORT).show();}
   });
@@ -168,7 +168,7 @@ public class Main extends Activity{
   }
   public android.database.Cursor query(android.net.Uri u,String[] p,String s,String[] a,String o){
    android.database.MatrixCursor c=new android.database.MatrixCursor(new String[]{"_display_name","_size"});
-   c.addRow(new Object[]{"VanCo."+getType(u).split("/")[1],file(u).length()});return c;
+   c.addRow(new Object[]{"Shess."+getType(u).split("/")[1],file(u).length()});return c;
   }
   public android.net.Uri insert(android.net.Uri u,android.content.ContentValues v){throw new UnsupportedOperationException();}
   public int update(android.net.Uri u,android.content.ContentValues v,String s,String[] a){throw new UnsupportedOperationException();}

@@ -36,4 +36,3 @@ export function report(item,r,badge){
  return '<div class="report"><h2>Độ chính xác theo giai đoạn</h2><div class="line"><b></b><span>Trắng</span><span>Đen</span></div>'+rows+
  '<details><summary>Thống kê chi tiết</summary>'+phases.filter(x=>x.total).map(x=>'<div class="line"><b>'+x.label+'</b>'+x.values.map(v=>'<span>'+v.count+' nước<br>'+v.errors+' lỗi</span>').join('')+'</div>').join('')+'</details></div>'
 }
-

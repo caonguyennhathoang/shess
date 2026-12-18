@@ -33,14 +33,14 @@ export async function share(item,r,types,avatars,playback){
  }
  const players=[item.white,item.black],game=new Chess(r.moves.at(-1).move.fenAfter),grid=game.board().flat(),pieces={}
  const marks=mateMarks(game)
- const crown=await image('/crown.svg')
+ const crown=await image('/crown.svg'),brand=await image('/brand/shess-192.png')
  for(const mark of marks)mark.img=await image('/'+mark.kind+'.svg')
  await Promise.all(['w','b'].flatMap(side=>[...'KQRBNP'].map(async kind=>{
   const k=side+kind
   pieces[k]=await image('/pieces/'+k+'.svg')
  })))
  const photos=await Promise.all(players.map(p=>avatars[p.username]?image(avatars[p.username]).catch(()=>null):null))
- const {accuracy,phases}=stats(item,r),opening=openingInfo(r)
+ const {accuracy,phases}=stats(item,r),opening=openingInfo(r,item)
  const sides=['w','b']
  const counts=Object.keys(types).map(k=>({k,title:types[k][0],values:sides.map(c=>r.moves.filter(x=>x.cls===k&&x.move.color===c).length)}))
  function board(left,top,size){
@@ -125,8 +125,8 @@ export async function share(item,r,types,avatars,playback){
    rect(0,y+8,width,2,'#42473d')
    label('Khai cuộc: '+[opening.eco,opening.name].filter(Boolean).join(' · '),width/2,y+41,26,'#c6e9a4','center',width)
   }else if(footer){
-   ctx.drawImage(pieces.wP,width/2-77,y+8,45,45)
-   label('Ván Cờ',width/2+16,y+32,32)
+   ctx.drawImage(brand,width/2-77,y+8,45,45)
+   label('Shess',width/2+16,y+32,32)
   }
   ctx.restore()
  }
@@ -150,13 +150,13 @@ export async function share(item,r,types,avatars,playback){
    const png=canvas.toDataURL('image/png')
    if(window.VanCo)return window.VanCo.picture(png.split(',')[1],a==='share')
    if(a==='share'){
-    const file=new File([await new Promise(resolve=>canvas.toBlob(resolve))],'VanCo.png',{type:'image/png'})
-    if(navigator.canShare?.({files:[file]}))return await navigator.share({files:[file],title:'Ván Cờ'})
+    const file=new File([await new Promise(resolve=>canvas.toBlob(resolve))],'Shess.png',{type:'image/png'})
+    if(navigator.canShare?.({files:[file]}))return await navigator.share({files:[file],title:'Shess'})
     status.textContent='Đã tải ảnh để bạn gửi.'
    }
-   const link=document.createElement('a');link.href=png;link.download='VanCo.png';link.click()
+   const link=document.createElement('a');link.href=png;link.download='Shess.png';link.click()
   }catch(err){if(err.name!=='AbortError')status.textContent='Không thể thực hiện. Bạn có thể tải ảnh PNG.'}
  }
- videoStudio(dialog,body,{item,r,types,pieces,photos,marks,symbols,crown,...playback})
+ videoStudio(dialog,body,{item,r,types,pieces,photos,marks,symbols,crown,brand,...playback})
  }catch(e){body.textContent='Không tạo được ảnh. Hãy mở lại bảng chia sẻ.';console.error(e)}
 }

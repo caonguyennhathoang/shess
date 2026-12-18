@@ -1,11 +1,15 @@
+import {animateCat} from './cat-motion'
 import {favorites} from './favorites'
-import {catMarkup,catAction} from './cat'
+import {initScan} from './scan'
+import {showStats} from './scan-stats'
+import {catMarkup,catAction,catSettings} from './cat'
 import {bookmark,loadLibrary,editBookmark,keepGame,shelf,reviewTitle} from './library'
 import {menu,recent} from './home'
 import {gradingVersion} from './sacrifice'
 import {celebrate} from './brilliance'
 import {playerView} from './player'
-import {openingPanel,openingPath,openingInfo,sideOpenings} from './openings'
+import {openingPanel,sideOpenings} from './openings'
+import {syncChessOpening} from './chess-opening'
 import {bubble} from './ideas'
 import {coach,record,migrate,attempt} from './coach'
 import {GraduationCap} from 'lucide'
@@ -23,7 +27,7 @@ const icon=(i,size=21)=>createElement(i,{width:size,height:size,'stroke-width':2
 const types={brilliant:['Thiên tài','#21b9aa','!!'],great:['Tuyệt','#77a4ce','!'],best:['Tốt nhất','#86b850',Star],excellent:['Tuyệt vời','#99be61',ThumbsUp],good:['Tốt','#78a77e',Check],book:['Chủ đề sách','#c49873',BookOpen],forced:['Bắt buộc','#8995a5',ArrowRight],inaccuracy:['Không chính xác','#eabb46','?!'],mistake:['Sai lầm','#ff9f53','?'],miss:['Bỏ lỡ','#fa766a',X],blunder:['Sai lầm nghiêm trọng','#f74e40','??']}
 const badge=k=>'<i style="background:'+types[k][1]+'">'+(typeof types[k][2]==='string'?types[k][2]:icon(types[k][2],16))+'</i>'
 const $=s=>document.querySelector(s),root=$('main'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-let item,r,i=0,flip=false,mode='score',hint=false,user=localStorage.user||'BobbyD_Fischer',sample,initial,epoch=0,depth=Number(localStorage.depth)||12,avatars={}
+let item,r,i=0,flip=false,mode='score',hint=false,user=localStorage.user||'',sample,initial,epoch=0,depth=Number(localStorage.depth)||12,avatars={}
 const button=(a,c,title='',cl='')=>'<button class="'+cl+'" data-a="'+a+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+'>'+c+'</button>'
 const name=b=>esc((b?item.black:item.white).username)
 const player=b=>b?item.black:item.white
@@ -31,7 +35,7 @@ const piece=p=>'<img alt="" src="/pieces/'+p+'.svg">'
 const ev=e=>e.kind==='cp'?e.cp/100:e.winner==='w'?20:-20
 const fmt=e=>e.kind==='cp'?(e.cp>0?'+':'')+ev(e).toFixed(2):e.moves?(e.winner==='w'?'+':'−')+'M'+e.moves:'Chiếu hết'
 const num=m=>m.moveNumber+(m.color==='w'?'. ':'... ')+m.san
-function header(review=true){return '<header>'+button('home',piece('wN')+'Ván Cờ','Trang chủ','brand')+(review?button('train',icon(GraduationCap,22)+'<span>Luyện tập</span>','Luyện tập','train'):'')+'<form><input aria-label="Username Chess.com" value="'+esc(user)+'" placeholder="Username Chess.com" required pattern="[a-zA-Z0-9_\\-]{1,50}"><button title="Tìm ván" aria-label="Tìm ván">'+icon(Search)+'</button></form></header>'}
+function header(review=true){return '<header>'+(review&&statsOrigin?button('backStats',icon(ArrowLeft,20)+' Thống kê','Quay lại thống kê'):'')+button('home','<img alt="" src="/brand/shess-192.png">Shess','Trang chủ','brand')+(review?button('train',icon(GraduationCap,22)+'<span>Luyện tập</span>','Luyện tập','train'):'')+'<form><input aria-label="Username Chess.com" value="'+esc(user)+'" placeholder="Username Chess.com" required pattern="[a-zA-Z0-9_\\-]{1,50}"><button title="Tìm ván" aria-label="Tìm ván">'+icon(Search)+'</button></form></header>'}
 function graph(){
  let d=r.scores.map((e,j)=>[j*600/r.moves.length,52-49*Math.tanh(ev(e)/4)])
  return '<svg id="graph" viewBox="0 0 600 104" preserveAspectRatio="none" role="img" aria-label="Diễn biến lợi thế, bấm để xem nước đi"><path fill="#f3f3ef" d="M0 104L'+d.join(' L')+' V104Z"/><path stroke="#92928e" d="M0 52H600"/>'+d.map(([x,y],j)=>{let c=r.moves[j-1];return c&&['brilliant','great','mistake','miss','blunder'].includes(c.cls)?'<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+types[c.cls][1]+'"><title>'+num(c.move)+' · '+types[c.cls][0]+'</title></circle>':''}).join('')+(mode==='play'?'<path stroke="#5ea233" stroke-width="3" style="transform:translateX('+d[hint?i:i+1][0]+'px)" d="M0 0v104"/>':'')+'</svg>'
@@ -46,30 +50,35 @@ function brilliantLinks(){
  if(!sides.w.length&&!sides.b.length)return ''
  return '<div class="brilliantLinks"><div>'+sides.w.join('')+'</div><div>'+sides.b.join('')+'</div></div>'
 }
+function summaryCat(){
+ const mine=item[owner==='b'?'black':'white'],other=item[owner==='b'?'white':'black']
+ const cls=mine.result==='win'?'summaryWon':other.result==='win'?'summaryLost':'summaryDraw'
+ return catMarkup(item,{cls,move:{ply:'summary'}},esc,'','')
+}
 function summary(){
  const fold=localStorage.fold==='1'
  const compact=new Set(['great','best','mistake','miss','blunder',r.moves.some(x=>x.cls==='brilliant')?'brilliant':'excellent'])
 
  let src=item.accuracies,score=b=>{let a=src?.[b?'black':'white']??r.accuracy[b?'b':'w'];return a==null?'—':a.toFixed(1).replace('.',',')}
- const openings=sideOpenings(r)
+ const openings=sideOpenings(r,item)
  let profile=b=>'<div class="person"><strong title="'+name(b)+'">'+name(b)+'</strong><div class="avatar '+(player(b).result==='win'?'winner':'')+'">'+(avatars[name(b)]?'<img src="'+esc(avatars[name(b)])+'">':piece(b?'bP':'wP'))+'</div>'+player(b).rating+'<small class="sideBook">'+esc(openings[b?'b':'w'])+'</small></div>'
- return '<div class="scoreTitle">'+bookmark(item,button,icon)+'<h1>'+esc(reviewTitle(item))+'</h1>'+button('lab',icon(ScanSearch,24),'Phân tích thế cờ')+'</div>'+graph()+'<div class="line"><b>Người chơi</b>'+profile(false)+profile(true)+'</div><div class="line"><b>Độ chính xác</b><em>'+score(false)+'</em><em>'+score(true)+'</em></div><section class="'+(fold?'folded':'')+'">'+Object.entries(types).map(([k,[label,col]])=>{
+ return '<div class="scoreTitle">'+bookmark(item,button,icon)+'<h1>'+esc(reviewTitle(item))+'</h1>'+button('lab',icon(ScanSearch,24),'Phân tích thế cờ')+'</div>'+summaryCat()+graph()+'<div class="line"><b>Người chơi</b>'+profile(false)+profile(true)+'</div><div class="line"><b>Độ chính xác</b><em>'+score(false)+'</em><em>'+score(true)+'</em></div><section class="'+(fold?'folded':'')+'">'+Object.entries(types).map(([k,[label,col]])=>{
  let count=c=>r.moves.filter(x=>x.cls===k&&x.move.color===c).length
  return button('type'+k,'<b>'+label+'</b><span style="color:'+col+'">'+count('w')+'</span>'+badge(k)+'<span style="color:'+col+'">'+count('b')+'</span>',count('w')+count('b')?'Xem nước '+label:'Không có nước '+label,'line stat'+(!compact.has(k)?' minor':'')+(count('w')+count('b')?'':' empty'))+(k==='brilliant'?brilliantLinks():'')
- }).join('')+'<button class="fold" data-a="fold" aria-expanded="'+!fold+'" aria-label="'+(fold?'Mở rộng':'Thu gọn')+'">'+icon(ChevronDown,27)+'</button></section>'+report(item,r,badge)+openingPanel(r,esc)+'<div class="pair">'+button('share',icon(Share2,18)+'Chia sẻ')+button('find',icon(Plus,18)+'Ván cờ mới')+'</div>'+button('start','Xem lại','','green')+'<footer>'+button('redo',icon(RefreshCw,16)+' Phân tích lại')+button('save',icon(Download,16)+' Xuất kết quả')+'</footer>'+guide(types,badge)
+ }).join('')+'<button class="fold" data-a="fold" aria-expanded="'+!fold+'" aria-label="'+(fold?'Mở rộng':'Thu gọn')+'">'+icon(ChevronDown,27)+'</button></section>'+report(item,r,badge)+openingPanel(r,esc,item)+'<div class="pair">'+button('share',icon(Share2,18)+'Chia sẻ')+button('find',icon(Plus,18)+'Ván cờ mới')+'</div>'+button('start','Xem lại','','green')+'<footer>'+button('redo',icon(RefreshCw,16)+' Phân tích lại')+button('save',icon(Download,16)+' Xuất kết quả')+'</footer>'+guide(types,badge)
 }
 function meter(){
  const fraction=.5+.46*Math.tanh(ev(r.scores[hint?i:i+1])/5)
  return 'scaleY('+fraction+')'
 }
 function board(){
- const openings=sideOpenings(r)
+ const openings=sideOpenings(r,item)
  const bar=b=>'<div class="bar">'+(avatars[name(b)]?'<img src="'+esc(avatars[name(b)])+'">':piece(b?'bK':'wK'))+'<span><b>'+name(b)+'</b> '+player(b).rating+'<small class="sideBook">'+esc(openings[b?'b':'w'])+'</small></span><strong>'+(player(b).result==='win'?'1':player(!b).result==='win'?'0':'½')+'</strong></div>'
  const squares=Array.from({length:64},(_,j)=>{
   const n=flip?63-j:j,sq='abcdefgh'[n%8]+(8-(n>>3))
   return '<div data-sq="'+sq+'" class="sq '+((n+(n>>3))%2?'dark':'')+'">'+(j%8?'':'<sup>'+sq[1]+'</sup>')+(j<56?'':'<sub>'+sq[0]+'</sub>')+'</div>'
  }).join('')
- return '<article>'+bar(!flip)+'<div class="field"><div class="meter'+(flip?' flipped':'')+'"><div style="transform:'+meter()+'"></div></div><div class="board">'+squares+'<div class="men"></div></div></div>'+bar(flip)+'<div class="under">'+button('flip',icon(RotateCw),'Đảo bàn cờ')+'<span>Khai cuộc · '+esc(openingPath(openingInfo(r).name).join(' → '))+'</span>'+button('prev',icon(ChevronLeft),'Nước trước')+button('next',icon(ChevronRight),'Nước sau')+'</div></article>'
+ return '<article>'+bar(!flip)+'<div class="field"><div class="meter'+(flip?' flipped':'')+'"><div style="transform:'+meter()+'"></div></div><div class="board">'+squares+'<div class="men"></div></div></div>'+bar(flip)+'<div class="under">'+button('flip',icon(RotateCw),'Đảo bàn cờ')+'<span aria-hidden="true"></span>'+button('prev',icon(ChevronLeft),'Nước trước')+button('next',icon(ChevronRight),'Nước sau')+'</div></article>'
 }
 function paint(delta,instant=false){
  const board=$('.board'),{move:m,cls,bestUci}=r.moves[i]
@@ -87,6 +96,8 @@ function paint(delta,instant=false){
   }
  }
  if(hint&&bestUci)board.insertAdjacentHTML('beforeend',arrow(a,b))
+ const take=r.moves[i].sacrifice?.acceptance?.[0]||r.moves[i].sacrifice?.drawLine?.[0]
+ if(!hint&&mode==='play'&&cls==='brilliant'&&take)board.insertAdjacentHTML('beforeend',arrow(take.slice(0,2),take.slice(2,4)).replace('#19723d','#ed9d14'))
  $('.meter div').style.transform=meter()
 }
 
@@ -97,14 +108,27 @@ function arrow(a,b){
 }
 function play(){
  const {move:m,cls,bestSan}=r.moves[i]
- return '<div class="tools">'+button('score',icon(ArrowLeft)+' Bảng điểm')+button('coach',icon(GraduationCap,18)+' Vì sao?')+bookmark(item,button,icon)+button('flip',icon(RotateCw),'Đảo bàn cờ')+'</div><div class="coach">'+badge(hint?'best':cls)+'<b>'+(hint?'Tốt nhất · '+bestSan:num(m)+' · '+types[cls][0])+'</b><strong>'+fmt(r.scores[hint?i:i+1])+'</strong><div>'+bubble(r,i,hint)+'</div></div>'+catMarkup(item,r.moves[i],esc)
+ const enabled=localStorage.catEnabled!=='0'
+ const heading=badge(hint?'best':cls)+'<b>'+(hint?'Tốt nhất · '+bestSan:num(m)+' · '+types[cls][0])+'</b><strong>'+fmt(r.scores[hint?i:i+1])+'</strong>'
+ return '<div class="tools">'+button('score',icon(ArrowLeft)+' Bảng điểm')+button('coach',icon(GraduationCap,18)+' Vì sao?')+bookmark(item,button,icon)+button('flip',icon(RotateCw),'Đảo bàn cờ')+button('catSettings','⚙','Cài đặt nhận xét')+'</div>'+catMarkup(item,r.moves[i],esc,heading,bubble(r,i,hint))
 }
 function controls(){
  return '<div class="track">'+r.moves.map(({move,cls},j)=>button('go'+j,(move.color==='w'?move.moveNumber+'. ':'')+move.san+badge(cls),'',i===j?'active':'')).join('')+'</div><div class="nav">'+button('first',icon(ChevronsLeft),'Về đầu')+button('prev',icon(ChevronLeft),'Lùi')+button('auto',icon(Play),'Tự phát')+button('next',icon(ChevronRight),'Tiến')+button('last',icon(ChevronsRight),'Về cuối')+button('speed',rate+'×','Tốc độ phát')+'</div><footer>'+button('hint',icon(Star)+(hint?'Nước đã đi':'Tốt nhất'))+button('continue',i===r.moves.length-1?'Tổng kết':'Tiếp tục','','green')+'</footer><div class="pair">'+button('lab',icon(ScanSearch,18)+'Phân tích')+button('retry',icon(Undo2,18)+'Thử lại')+button('show','Hiển thị')+'</div>'
 }
 function draw(){
+ const changed=syncChessOpening(item,r)
+ // The stored review can be deeper than this view. Update only its metadata.
+ try{
+  const last=JSON.parse(localStorage.last||'null')
+  if(last?.[0]?.url===item.url){
+   const cached=JSON.parse(localStorage.getItem(last[1])||'null')
+   if(cached&&syncChessOpening(item,cached))localStorage.setItem(last[1],JSON.stringify(cached))
+  }
+ }catch{}
+ if(changed)void record(item,r,true)
  root.innerHTML=header()+'<div class="layout '+mode+'">'+board()+'<aside>'+(mode==='score'?summary():play()+graph()+controls())+'</aside></div>'
  paint()
+ animateCat()
  let el=$('.active');if(el)centerMove(el,false)
 }
 function go(j,showHint=false,instant=false){
@@ -120,8 +144,8 @@ function go(j,showHint=false,instant=false){
  track.children[i].classList.add('active')
  $('#graph path:last-child').style.transform='translateX('+(current+1)*600/r.moves.length+'px)'
  next.innerHTML=play()
- $('.coach').replaceWith(next.content.querySelector('.coach'))
- $('.catCoach')?.replaceWith(next.content.querySelector('.catCoach'))
+ $('.reviewComment').replaceWith(next.content.querySelector('.reviewComment'))
+ animateCat()
  $('[data-a=hint]').lastChild.textContent=hint?'Nước đã đi':'Tốt nhất'
  $('[data-a=continue]').textContent=i===r.moves.length-1?'Tổng kết':'Tiếp tục'
  centerMove(track.children[i],!instant&&Math.abs(delta)<=2)
@@ -130,6 +154,7 @@ function go(j,showHint=false,instant=false){
 let owner
 function profileSide(x){return x.black.username.toLowerCase()===user.toLowerCase()?'b':'w'}
 function home(){
+ statsOrigin=null
  epoch++;stop();playback(false)
  menu({root,esc,icon,button,item,r,demo:r===initial})
  shelf($('.library'),esc,button,icon,({item:x,r:value,flip:side,owner:stored},moment)=>{
@@ -141,17 +166,24 @@ function home(){
   profiles();scrollTo(0,0)
  })
  const host=document.createElement('div');host.className='favorites';$('.home').append(host)
- favorites(host,{esc,get,open:(g,moment,side)=>{
-  item=g.item;r=g.r;owner=side;flip=side==='b';i=moment;hint=false;mode='score';go(moment);profiles();scrollTo(0,0)
- }})
+ favorites(host,{esc,stats:openStats})
  scrollTo(0,0)
 }
-async function get(url){
- let res=await fetch(location.hostname==='vanco.local'&&url.startsWith('/pub/')?'https://api.vanco.local'+url:url)
+let statsOrigin
+function openStats(name=user,favorite=false,resume){
+ showStats(name,{esc,badge,types,favorite,get,icon,resume,open:(g,moment,side,snapshot)=>{
+  playback(false)
+  statsOrigin=snapshot
+  item=g.item;r=g.r;owner=side;flip=side==='b';i=moment;hint=false;mode='score';go(moment);profiles();scrollTo(0,0)
+ }})
+}
+async function get(url,{signal}={}){
+ let res=await fetch(location.hostname==='vanco.local'&&url.startsWith('/pub/')?'https://api.vanco.local'+url:url,{signal})
  if(!res.ok)throw Error(res.status===404?'Không tìm thấy người chơi. Kiểm tra lại username.':'Không tải được dữ liệu Chess.com. Kiểm tra mạng rồi thử lại.')
  const data=await res.json();if(data.error)throw Error(data.error);return data
 }
 function find(){
+ statsOrigin=null
  epoch++
  root.innerHTML=header(false)+'<div class="playerView"></div>'
  playerView({box:$('.playerView'),user,get,esc,icon,button,avatars,migrate,run,depth})
@@ -299,8 +331,12 @@ root.onclick=e=>{
  if(timer&&(a||e.target.closest('#graph')))playback(false)
  if(e.target.closest('#graph'))return go(Math.round((e.clientX-$('#graph').getBoundingClientRect().left)/$('#graph').clientWidth*r.moves.length)-1)
  if(!a)return
+ if(a==='catSettings')return catSettings(item,r.moves[i],draw)
+ if(a==='catToggle'){localStorage.catEnabled=localStorage.catEnabled==='0'?'1':'0';draw();return}
  if(a==='catEdit'||a==='catShuffle'||a==='catReplay')return catAction(item,r.moves[i],a,draw)
  if(a==='bookmark')return editBookmark(e.target.closest('button'),item,r,flip,owner,button,icon)
+ if(a==='backStats'&&statsOrigin)return openStats(statsOrigin.name,false,statsOrigin)
+ if(a==='scanStats')return openStats()
  if(a==='home')return home()
  if(a.startsWith('recent')){
   const p=recent()[Number(a.slice(6))]
@@ -336,6 +372,7 @@ root.onclick=e=>{
 document.onkeydown=e=>{if(document.querySelector('dialog[open]')||!$('.layout')||e.target.matches('input'))return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(timer)playback(false);go(i+(e.key==='ArrowLeft'?-1:1),false,e.repeat)}}
 async function boot(){
  await loadLibrary()
+ await initScan(get,openStats)
  sample=await get('/sample.json');initial=await get('/review.json')
  item=sample;r=initial
  try{
@@ -348,7 +385,7 @@ async function boot(){
   }
  }catch{}
  owner??=profileSide(item)
- i=r===initial?38:0;flip=owner==='b'
+ i=0;flip=owner==='b'
  home()
 }
 boot().catch(e=>root.textContent=e.message)
@@ -363,9 +400,9 @@ boot().catch(e=>root.textContent=e.message)
 
 window.vanBack=()=>{
  const dlg=[...document.querySelectorAll('dialog[open]')].at(-1)
- if(dlg){if(dlg.classList.contains('reviewWork'))dlg.dispatchEvent(new Event('cancel',{cancelable:true}));else dlg.close();return true}
+ if(dlg){if(dlg.statsBack?.())return true;if(dlg.classList.contains('reviewWork'))dlg.dispatchEvent(new Event('cancel',{cancelable:true}));else dlg.close();return true}
  if($('.home'))return false
- const back=$('.archive [data-a=profile]')||$('.play [data-a=score]')
+ const back=$('[data-a=backStats]')||$('.archive [data-a=profile]')||$('.play [data-a=score]')
  if(back)back.click();else home()
  return true
 }

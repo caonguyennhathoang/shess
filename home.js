@@ -1,5 +1,5 @@
 import {Chess} from 'chess.js'
-import {ArrowRight,ChevronRight,GraduationCap,History,Search,X,UsersRound} from 'lucide'
+import {ChartNoAxesCombined,ArrowRight,ChevronRight,GraduationCap,History,Search,X,UsersRound} from 'lucide'
 
 const valid=/^[\w-]{1,50}$/
 export function recent(){
@@ -21,7 +21,8 @@ export function menu({root,esc,icon,button,item,r,demo}){
  }).join('')
  const board=new Chess(r.moves.at(-1).move.fenAfter).board().flat().map(p=>'<span>'+(p?'<img alt="" src="/pieces/'+p.color+p.type.toUpperCase()+'.svg">':'')+'</span>').join('')
  const player=(p,c)=>'<div><img alt="" src="/pieces/'+c+'P.svg"><b>'+esc(p.username)+'</b><span>'+(p.result==='win'?'1':p.result==='checkmated'||[item.black,item.white].some(x=>x.result==='win')?'0':'½')+'</span></div>'
- root.innerHTML=`<header class="homeTop"><div class="brand"><img alt="" src="/pieces/wN.svg">Ván Cờ</div>
+ root.innerHTML=`<header class="homeTop"><div class="brand"><img alt="" src="/brand/shess-192.png"><span class="brandWordmark"><strong>Shess</strong><small>by Shadrowsily</small></span></div>
+ ${button('scanStats',icon(ChartNoAxesCombined,21)+'<span>Thống kê</span>','Thống kê lịch sử')}
  ${button('train',icon(GraduationCap,21)+'Luyện tập')}</header>
  <div class="home">
  <div class="welcome">
