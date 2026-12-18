@@ -5,13 +5,11 @@
 
 Shess helps you review Chess.com games, explore variations and follow your progress over time. Stockfish runs on your device, with Vietnamese explanations and a chess-knight mascot inspired by the Shadrowsily cat.
 
-The repository keeps its original `vanco` name. The application is now called **Shess**.
-
 <p align="center"><img src="docs/assets/home.png" width="300" alt="Shess home screen with fictional demo data" /></p>
 
 ## Downloads
 
-Get the Android APK or Windows ZIP from [Releases](https://github.com/caonguyennhathoang/vanco/releases/latest).
+Get the Android APK or Windows ZIP from [Releases](https://github.com/caonguyennhathoang/shess/releases/latest).
 
 | Platform | Requirements | Start |
 | --- | --- | --- |

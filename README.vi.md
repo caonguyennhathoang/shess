@@ -5,13 +5,11 @@
 
 Shess giúp bạn xem lại các ván Chess.com, thử biến và theo dõi quá trình tiến bộ. Stockfish chạy trên thiết bị, kết hợp giải thích tiếng Việt và biểu tượng quân mã lấy cảm hứng từ mèo Shadrowsily.
 
-Repo giữ tên ban đầu `vanco`. Tên ứng dụng hiện tại là **Shess**.
-
 <p align="center"><img src="docs/assets/home.png" width="300" alt="Trang chủ Shess với dữ liệu minh họa" /></p>
 
 ## Tải xuống
 
-Tải APK Android hoặc ZIP Windows tại [Releases](https://github.com/caonguyennhathoang/vanco/releases/latest).
+Tải APK Android hoặc ZIP Windows tại [Releases](https://github.com/caonguyennhathoang/shess/releases/latest).
 
 | Nền tảng | Yêu cầu | Bắt đầu |
 | --- | --- | --- |
