@@ -1,13 +1,11 @@
-# Shess
+# Shess identity
 
-Biểu tượng được chọn là mẫu C, quân mã mang nét mèo và đuôi uốn chữ S.
-Tham chiếu nhận diện Shadrowsily Logo Kit v11 của chủ thương hiệu.
+The selected C mark combines a chess knight, feline ears and an S-shaped tail inspired by Shadrowsily.
 
-Màu chính gồm cyan #75D5EC, xanh #588FC7 và xanh đậm #426DA8.
-Dùng hình nguyên vẹn, giữ khoảng trống quanh tai, đuôi và đế.
-Nền tối hoặc sáng trung tính đều dùng được. Tránh đặt lên hình nhiều chi tiết.
+The palette uses cyan #75D5EC, blue #588FC7 and deep blue #426DA8. Keep the complete ears, tail and pedestal visible, with clear space around the mark.
 
-Tệp shess-c-master.png là ảnh gốc nền trong suốt được tạo từ mẫu C.
-Các tệp shess-16.png đến shess-512.png là kích thước xuất cho ứng dụng.
-Shess.ico dùng trên Windows và favicon.
-Bộ này gồm PNG và ICO. Chưa có bản vector SVG dựng lại.
+- shess-c-master.png is the transparent raster master.
+- shess-512.png is a 512-pixel transparent export.
+- Shess.ico contains multiple Windows icon sizes.
+
+The application also includes a smaller PNG and favicon under public/brand/. These assets are PNG and ICO files. A reconstructed SVG master is not included.
