@@ -3,9 +3,52 @@
 <p align="center">Xem lại và phân tích cờ vua trên Windows và Android.<br /><strong>by Shadrowsily</strong></p>
 <p align="center"><a href="README.md">English</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
-Shess giúp bạn xem lại các ván Chess.com, thử biến và theo dõi quá trình tiến bộ. Stockfish chạy trên thiết bị, kết hợp giải thích tiếng Việt và biểu tượng quân mã lấy cảm hứng từ mèo Shadrowsily.
+**Hiểu ván đấu của bạn. Chia sẻ những khoảnh khắc đáng nhớ.** Chỉ cần nhập username Chess.com để xem lại ván công khai, thử biến và theo dõi tiến bộ. Bạn không cần đăng nhập Chess.com hay có gói Premium để dùng Shess. Stockfish chạy trên thiết bị, kết hợp giải thích tiếng Việt và nhận diện mã mèo của Shadrowsily.
 
-<p align="center"><img src="docs/assets/home.png" width="300" alt="Trang chủ Shess với dữ liệu minh họa" /></p>
+## Xem Shess hoạt động
+
+[![Demo Shess: tìm username, xem lại ván, thống kê và Flex](docs/assets/demo.gif)](https://github.com/caonguyennhathoang/shess/releases/download/v1.12.1/Shess-demo-1.12.1.mp4)
+
+[Xem demo 32 giây (MP4)](https://github.com/caonguyennhathoang/shess/releases/download/v1.12.1/Shess-demo-1.12.1.mp4) · [Xem video Flex mẫu (MP4 20 giây, có âm thanh)](https://github.com/caonguyennhathoang/shess/releases/download/v1.12.1/Shess-flex-example-1.12.1.mp4)
+
+Tìm người chơi → xem báo cáo ván đấu → phát lại nước Thiên tài và đọc giải thích → mở thống kê → tạo video Flex.
+
+### Xem lại ván đấu
+
+Bố cục bàn cờ quen thuộc đặt độ chính xác, phân loại nước đi, biểu đồ đánh giá và nút phát lại cạnh nhau. Mở nước Thiên tài ngay trong ván để xem đòn thí quân và những phương án đáp trả.
+
+![Báo cáo ván đấu với độ chính xác, biểu đồ đánh giá và phân loại nước đi](docs/assets/review.png)
+
+![Phát lại nước Thiên tài cùng giải thích và diễn biến ván đấu](docs/assets/replay.png)
+
+### Thành tích và những nước đi đáng nhớ
+
+Xem tổng quan hoặc chọn từng chế độ chơi. Lọc theo thời gian, màu quân, khám phá khai cuộc và mở lại các nước Thiên tài từ thư viện.
+
+<p align="center">
+  <img src="docs/assets/statistics.png" width="390" alt="Tổng quan thành tích từ các ván mẫu" />
+  <img src="docs/assets/brilliant.png" width="390" alt="Thư viện nước Thiên tài có đối thủ và bàn cờ xem trước" />
+</p>
+
+### Flex: biến ván hay thành video
+
+Xuất ván đã phân tích thành video có bàn cờ, biểu đồ đánh giá, giải thích nước đi và âm thanh. Chọn tỉ lệ khung hình, thời lượng rồi bật Flex để nhấn mạnh nước Tuyệt, Thiên tài và chiếu bí. Chia sẻ thành phẩm hoặc lưu về thiết bị.
+
+[![Video Flex mẫu phát lại ván đấu kèm phân tích](docs/assets/flex-output.png)](https://github.com/caonguyennhathoang/shess/releases/download/v1.12.1/Shess-flex-example-1.12.1.mp4)
+
+<details>
+<summary>Tùy chỉnh xuất video và giao diện điện thoại</summary>
+
+![Màn tạo video với tùy chọn khung hình, thời lượng, âm thanh và Flex](docs/assets/flex.png)
+
+<p align="center">
+  <img src="docs/assets/mobile-replay.png" width="290" alt="Xem lại ván đấu ở kích thước điện thoại" />
+  <img src="docs/assets/mobile-statistics.png" width="290" alt="Thống kê ở kích thước điện thoại" />
+</p>
+
+</details>
+
+Ảnh và video quay giao diện Shess thật, dùng mẫu 17 ván công khai của Hikaru đã phân tích từ trước, không phải toàn bộ lịch sử. Demo mở kết quả đã lưu, không minh họa tốc độ phân tích. Ảnh điện thoại dùng chế độ mô phỏng kích thước trình duyệt. Giao diện và giải thích nước đi hiện bằng tiếng Việt. Xem [thông tin media](docs/MEDIA.md).
 
 ## Tải xuống
 
@@ -25,7 +68,7 @@ Cài đè bản Android chính thức để giữ dữ liệu. Package Android v
 - Đọc giải thích cục bộ về sai lầm, cơ hội bị bỏ lỡ và đòn thí quân.
 - Quét lịch sử, xem thống kê theo chế độ, thời gian và màu quân.
 - Mở nước Thiên tài trong màn xem lại đầy đủ, có đối thủ và thông tin ván.
-- Lưu ván đáng nhớ, xuất ảnh đánh giá hoặc video.
+- Lưu ván đáng nhớ, xuất ảnh đánh giá hoặc **video Flex** có phân tích, âm thanh và điểm nhấn.
 - Xem tên khai cuộc Chess.com gắn vào ván. Ván thiếu dữ liệu nguồn dùng thư viện cục bộ.
 
 Lượt quét lịch sử dùng mức 12 cho các ván chưa phân tích và tận dụng kết quả đã lưu nếu phiên bản chấm chưa đổi. Khi thuật toán chấm cập nhật, các ván liên quan được đưa vào lượt phân tích lại. Tên khai cuộc có thể cập nhật mà không cần chạy lại engine.
@@ -38,7 +81,7 @@ Shess không hỏi mật khẩu Chess.com và không đăng nhập tài khoản 
 
 Máy chủ phát triển chỉ lắng nghe loopback, phục vụ tài nguyên ứng dụng và các yêu cầu Chess.com được cho phép. Bản Windows và Android dùng bộ phục vụ WebView cục bộ của từng nền tảng. Shess không cần backend đám mây, cơ sở dữ liệu tài khoản hay dịch vụ analytics.
 
-Ván minh họa đi kèm là dữ liệu giả lập, không chứa lịch sử cá nhân. Mã nguồn và gói cài đặt không kèm khóa ký, mật khẩu, token tài khoản, hồ sơ cache hoặc dữ liệu thử từ các ván cá nhân. Phạm vi rà soát và hướng dẫn báo lỗi nằm trong [SECURITY.md](SECURITY.md).
+Ván minh họa có sẵn trong ứng dụng là dữ liệu giả lập. Media trong README dùng mẫu ván công khai nêu trên; cache phân tích gốc không được phân phối kèm. Mã nguồn và gói cài đặt không kèm khóa ký, mật khẩu, token tài khoản, hồ sơ cache hoặc dữ liệu thử từ các ván cá nhân. Phạm vi rà soát và hướng dẫn báo lỗi nằm trong [SECURITY.md](SECURITY.md).
 
 ## Chạy từ mã nguồn
 

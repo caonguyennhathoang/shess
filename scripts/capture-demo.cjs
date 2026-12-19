@@ -1,0 +1,157 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {chromium}=require('playwright-core')
+const root=path.resolve(__dirname,'..')
+const [reviewsFile,profileFile,statsFile,...flags]=process.argv.slice(2)
+if(!reviewsFile||!profileFile||!statsFile)throw Error('Pass public-review, profile and stats JSON paths. Input files are not published.')
+const preview=flags.includes('--preview')
+const entries=JSON.parse(fs.readFileSync(reviewsFile,'utf8')).filter(g=>g.source!=='article')
+assert.ok(entries.length>1&&entries.every(g=>[g.item.white.username,g.item.black.username].includes('Hikaru')))
+entries.sort((a,b)=>b.item.end_time-a.item.end_time)
+const selected=entries[0],moment=selected.r.moves.findIndex(e=>e.cls==='brilliant'&&e.move.color==='w')
+assert.ok(moment>=0)
+const profile=JSON.parse(fs.readFileSync(profileFile,'utf8')),stats=JSON.parse(fs.readFileSync(statsFile,'utf8'))
+const out=path.join(root,'test-results/demo')
+fs.mkdirSync(out,{recursive:true})
+fs.mkdirSync(path.join(root,'docs/assets'),{recursive:true})
+;(async()=>{
+ const browser=await chromium.launch({channel:process.env.SHESS_BROWSER||'chrome'})
+ const context=await browser.newContext({viewport:{width:1360,height:900},deviceScaleFactor:1,
+  ...(preview?{}:{recordVideo:{dir:out,size:{width:1360,height:900}}})})
+ let recording,page,video
+ const errors=[]
+ try{
+  page=await context.newPage();video=page.video()
+  page.setDefaultTimeout(12000)
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('**/*',async route=>{
+   const u=new URL(route.request().url())
+   if(u.hostname==='images.chesscomfiles.com')return route.continue()
+   if(u.pathname.startsWith('/pub/player/')){
+    if(u.pathname==='/pub/player/hikaru')return route.fulfill({json:profile})
+    if(u.pathname.endsWith('/stats'))return route.fulfill({json:stats})
+    if(u.pathname.endsWith('/archives'))return route.fulfill({json:{archives:['https://api.chess.com/pub/player/hikaru/games/2026/12']}})
+    if(/games\/2026\/12$/.test(u.pathname))return route.fulfill({json:{games:entries.map(g=>g.item).reverse()}})
+    return route.fulfill({json:{}})
+   }
+   const file=path.join(root,'public',u.pathname==='/'?'index.html':u.pathname)
+   return fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.abort()
+  })
+  await page.goto('http://127.0.0.1:17864')
+  await page.evaluate(games=>new Promise((resolve,reject)=>{
+   localStorage.clear()
+   for(const {item,r} of games)localStorage.setItem('review:'+item.url+':12',JSON.stringify(r))
+   const q=indexedDB.open('van-co-coach',1)
+   q.onupgradeneeded=()=>q.result.createObjectStore('games',{keyPath:'item.url'})
+   q.onsuccess=()=>{
+    const db=q.result,tx=db.transaction('games','readwrite')
+    for(const {item,r} of games)tx.objectStore('games').put({item,r})
+    tx.oncomplete=()=>{db.close();resolve()};tx.onabort=()=>reject(tx.error)
+   }
+  }),entries)
+  await page.reload()
+  await page.locator('.brandWordmark small').waitFor()
+  await page.evaluate(()=>document.fonts.ready)
+  const scenes=[]
+  const start=Date.now()
+  async function hold(seconds=2){await page.waitForTimeout(preview?200:seconds*1000)}
+  async function mark(title){scenes.push({title,start:(Date.now()-start)/1000})}
+  const click=selector=>page.locator(selector).last().click()
+  async function shot(name,selector){await page.waitForTimeout(250);await (selector?page.locator(selector):page).screenshot({path:path.join(root,'docs/assets/'+name+'.png')})}
+
+  await mark('Find public games with a username')
+  await hold(1)
+  await page.locator('.lookup input').pressSequentially('Hikaru',{delay:preview?1:100})
+  await hold(.5);await click('.lookup form button')
+  await page.locator('.gameRow').first().waitFor()
+  await hold(1)
+  await shot('lookup')
+  await click('[data-a=pick0]')
+  await page.locator('.depthPicker').waitFor()
+  await hold(1)
+  await click('[data-a=level12]')
+  await page.locator('.layout.score .stat').first().waitFor()
+  await mark('Review accuracy and move quality')
+  await shot('review')
+  await hold(3)
+
+  await mark('Replay moves and understand the idea')
+  await click('[data-a=start]')
+  await click('[data-a=go'+moment+']')
+  await page.locator('.track .active').waitFor()
+  await hold(1)
+  await shot('replay')
+  await click('[data-a=coach]')
+  await page.locator('.tutor').waitFor()
+  await hold(1)
+  await shot('explanation')
+  await hold(2)
+  await page.evaluate(()=>window.vanBack())
+
+  await mark('Track performance across analysed games')
+  await click('[data-a=home]')
+  await click('[data-a=scanStats]')
+  await click('[data-days="0"]')
+  await click('[data-mode=summary]')
+  await page.locator('.scanNumbers').waitFor()
+  await shot('statistics','.scanSheet')
+  await hold(3)
+  await click('.hsBack')
+  await click('[data-mode=blitz]')
+  await click('.hsTabs [data-tab="1"]')
+  await page.locator('.hsCard summary').first().click()
+  await shot('openings','.scanSheet')
+  await hold(3)
+
+  await mark('Revisit your brilliant moves')
+  await click('.hsTabs [data-tab="5"]')
+  await page.locator('[data-moment]').first().waitFor()
+  await shot('brilliant','.scanSheet')
+  await hold(2)
+  await page.locator('[data-moment]').first().click()
+  await page.locator('.layout.play').waitFor()
+  await hold(3)
+  await shot('brilliant-replay')
+
+  await mark('Flex: turn an analysed game into a shareable video')
+  await click('[data-a=score]')
+  await click('[data-a=share]')
+  await page.locator('.mediaTabs [data-format=video]').click()
+  await page.locator('.movie canvas').waitFor()
+  await page.locator('.movie [data-timing=duration]').click()
+  await page.locator('.movie [type=number]').fill('20')
+  await page.locator('.movie [name=brilliant]').check()
+  await page.locator('.movie [name=great]').check()
+  await page.locator('.movie [name=mate]').check()
+  await hold(2)
+  await shot('flex','.sharing')
+  await hold(3)
+  if(flags.includes('--export-flex')){
+   await page.locator('.movie [data-op=export]').click()
+   await page.locator('.movie [data-op=save]').waitFor({state:'visible',timeout:180000})
+   const downloadEvent=page.waitForEvent('download')
+   await page.locator('.movie [data-op=save]').click()
+   const download=await downloadEvent
+   await download.saveAs(path.join(out,'flex-export'+path.extname(download.suggestedFilename())))
+   await shot('flex-ready')
+  }
+  await page.evaluate(()=>window.vanBack())
+  await click('[data-a=start]')
+  if(preview){
+   await click('[data-a=go'+moment+']')
+   await page.setViewportSize({width:390,height:844})
+   await shot('mobile-replay')
+   await click('[data-a=home]');await click('[data-a=scanStats]')
+   await click('[data-days="0"]');await click('[data-mode=summary]')
+   await shot('mobile-statistics')
+  }
+  assert.deepEqual(errors,[])
+  fs.writeFileSync(path.join(out,preview?'preview-notes.json':'capture-notes.json'),JSON.stringify({account:'Hikaru',sampleSize:entries.length,
+   source:'Previously analysed public games, local Shess depth-12 results. No live scan or real-time analysis speed is demonstrated.',
+   viewport:'1360x900',duration:(Date.now()-start)/1000,scenes},null,2))
+  console.log('Captured genuine UI screenshots and '+(preview?'preview':'video')+' with '+entries.length+' previously analysed public games.')
+ }finally{
+  await context.close()
+  if(video){recording=await video.path();fs.copyFileSync(recording,path.join(out,'walkthrough.webm'));console.log('Saved screen recording')}
+  await browser.close()
+ }
+})().catch(e=>{console.error(e);process.exitCode=1})

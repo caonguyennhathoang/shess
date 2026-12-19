@@ -3,9 +3,52 @@
 <p align="center">Local chess review for Windows and Android.<br /><strong>by Shadrowsily</strong></p>
 <p align="center"><a href="README.md">English</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
-Shess helps you review Chess.com games, explore variations and follow your progress over time. Stockfish runs on your device, with Vietnamese explanations and a chess-knight mascot inspired by the Shadrowsily cat.
+**Your games, explained. Your best moments, ready to share.** Enter a Chess.com username to review public games, explore variations and follow your progress. No Chess.com sign-in or Premium subscription is required to use Shess. Stockfish runs on your device, with Vietnamese explanations and a knight-cat identity by Shadrowsily.
 
-<p align="center"><img src="docs/assets/home.png" width="300" alt="Shess home screen with fictional demo data" /></p>
+## See Shess in action
+
+[![Shess walkthrough: username lookup, game review, statistics and Flex](docs/assets/demo.gif)](https://github.com/caonguyennhathoang/shess/releases/download/v1.12.1/Shess-demo-1.12.1.mp4)
+
+[Watch the 32-second demo (MP4)](https://github.com/caonguyennhathoang/shess/releases/download/v1.12.1/Shess-demo-1.12.1.mp4) · [See a Flex export (20-second MP4, with sound)](https://github.com/caonguyennhathoang/shess/releases/download/v1.12.1/Shess-flex-example-1.12.1.mp4)
+
+Find a player → read the game report → replay a brilliant move and its explanation → explore statistics → create a Flex video.
+
+### Game review
+
+A familiar board-first layout brings together accuracy, move classifications, the evaluation graph and replay controls. Open a brilliant move in the full game, then inspect the sacrifice and possible replies.
+
+![Game report with accuracy, evaluation graph and move classifications](docs/assets/review.png)
+
+![Replay of a brilliant move with its explanation and game context](docs/assets/replay.png)
+
+### Performance and memorable moves
+
+Browse an overall summary or focus on a time control. Filter by date and colour, explore openings, and revisit brilliant moves from the gallery.
+
+<p align="center">
+  <img src="docs/assets/statistics.png" width="390" alt="Performance summary across the sample games" />
+  <img src="docs/assets/brilliant.png" width="390" alt="Brilliant-move gallery with opponents and board previews" />
+</p>
+
+### Flex: a game worth sharing
+
+Export an analysed game as a video with the board, evaluation graph, move explanations and sound. Choose the aspect ratio and duration, then use Flex to highlight great moves, brilliant moves and checkmate. Share the result or save it to your device.
+
+[![Flex export showing an analysed game](docs/assets/flex-output.png)](https://github.com/caonguyennhathoang/shess/releases/download/v1.12.1/Shess-flex-example-1.12.1.mp4)
+
+<details>
+<summary>Export controls and phone layout</summary>
+
+![Video composer with format, timing, audio and Flex settings](docs/assets/flex.png)
+
+<p align="center">
+  <img src="docs/assets/mobile-replay.png" width="290" alt="Game replay at phone width" />
+  <img src="docs/assets/mobile-statistics.png" width="290" alt="Performance summary at phone width" />
+</p>
+
+</details>
+
+The media shows the actual Shess interface using a selected sample of 17 previously analysed public Hikaru games, not his complete history. Saved reviews are loaded for the walkthrough; it is not an analysis-speed benchmark. Phone images use browser viewport emulation. The interface and in-game explanations are currently in Vietnamese. See [media notes](docs/MEDIA.md).
 
 ## Downloads
 
@@ -25,7 +68,7 @@ Install official Android updates over the previous app to retain local data. The
 - Read local explanations of mistakes, missed opportunities and sacrifices.
 - Scan history and browse statistics by time control, date range and colour.
 - Open brilliant moves directly in the full replay, with the opponent and game context.
-- Save memorable games and export review images or videos.
+- Save memorable games and export review images or **Flex videos**, with analysis, sound and highlights.
 - See Chess.com opening metadata when supplied, with local-book fallback for games without it.
 
 History scans use depth 12 for new analyses and reuse stored results while the grading version is unchanged. A grading update makes affected games eligible for reanalysis. Opening metadata can update without running the engine again.
@@ -38,7 +81,7 @@ Shess does not ask for your Chess.com password or sign in to your account. It re
 
 The development server binds to loopback and only serves public app assets and allowlisted Chess.com requests. Windows and Android releases use their native local WebView hosts. No hosted Shess backend, account database or analytics service is required.
 
-The included demonstration is fictional and contains no personal game history. Source and release packages exclude signing keys, passwords, account tokens, cached profiles and development game dumps. See [SECURITY.md](SECURITY.md) for the review scope and reporting guidance.
+The in-app demonstration is fictional. README media uses the public game sample described above; the underlying review caches are not distributed. Source and release packages exclude signing keys, passwords, account tokens, cached profiles and development game dumps. See [SECURITY.md](SECURITY.md) for the review scope and reporting guidance.
 
 ## Development
 
