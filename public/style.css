@@ -802,6 +802,14 @@ header [data-a=backStats]{color:#c7e5ac;white-space:nowrap;flex:none;padding-inl
 .hsChooser .content button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #98c85d}
 .hsChooser .content :is(img,i){width:24px;height:24px}
 .hsChooser .content span{display:flex}
+.scanChoices .content{gap:10px}
+.scanChoices strong{font-size:17px;overflow-wrap:anywhere;color:#bce98f}
+.scanChoices h3{font-size:16px;margin:6px 0 0}
+.scanChoices small{font-size:13px;color:#bec7b8;line-height:1.45}
+.scanChoices .scanCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.scanChoices .content .scanCounts button{justify-content:center;padding:8px 2px;font-size:15px}
+.scanChoices .content button[data-scope=new]{display:grid;gap:2px}
+.scanChoices .content button:focus-visible{outline:2px solid #bce98f}
 @media(max-width:540px){.sheet.hsChooser{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:18px 18px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 @media(max-width:355px){.scanNumbers strong{font-size:19px}}
 

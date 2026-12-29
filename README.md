@@ -71,7 +71,7 @@ Install official Android updates over the previous app to retain local data. The
 - Save memorable games and export review images or **Flex videos**, with analysis, sound and highlights.
 - See Chess.com opening metadata when supplied, with local-book fallback for games without it.
 
-History scans use depth 12 for new analyses and reuse stored results while the grading version is unchanged. A grading update makes affected games eligible for reanalysis. Opening metadata can update without running the engine again.
+In Statistics, select **Scan** to review the latest 10, 20 or 30 games, continue back through older games, pick up new games since the latest saved checkpoint, or scan the full history. The date filter controls what's displayed. History scans use depth 12 for new analyses and reuse results from the current grading version.
 
 Shess's classifications and accuracy estimates are calculated locally. They can differ from Chess.com's Game Review. The public API's opening label may also differ from the shorter name on Chess.com's game-list page.
 

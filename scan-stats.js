@@ -1,7 +1,7 @@
 import {overview,highlights} from './scan-overview'
 import {panel} from './panel'
 import {reviewByUrl} from './coach'
-import {paintDock,scanState,accountData,startScan,pauseScan,resumeScan,watchScan} from './scan'
+import {paintDock,scanState,accountData,startScan,pauseScan,resumeScan,watchScan,scanBounds} from './scan'
 import {gradingVersion} from './sacrifice'
 import {sections,chart,series,number,percent,cursor,average} from './scan-charts'
 import {tile,kinds} from './scan-clip'
@@ -37,7 +37,7 @@ export function showStats(name,ctx){
  const same=j=>j?.name.toLowerCase()===name.toLowerCase()
  const initial=scanState()
  let lazy
- let mode=favorite?'star':'all',days=favorite?0:same(initial)?initial.days:1
+ let mode=favorite?'star':'all',days=favorite?0:same(initial)?initial.days:0
  let data,profile,previous='',generation=0,states={},moments=[],charts=[],color=''
  let restore=ctx.resume
  if(restore)({mode,days,states,color}=restore)
@@ -81,13 +81,14 @@ export function showStats(name,ctx){
  }
  function controls(j){
   const active=['loading','running','paused'].includes(j?.status)
-  start.disabled=active
+  start.disabled=active||!data
   start.textContent=j?.status==='paused'?'Đã dừng':active?'Đang quét':'Quét'
   const retry=j?.status==='complete'&&j.failed>0
   toggle.hidden=!active&&!retry;end.hidden=!active
   toggle.textContent=retry?'Thử lại':j?.status==='paused'?'Tiếp tục':'Tạm dừng'
-  $('.scanStatus').hidden=!active&&!retry&&!(same(j)&&days===j.days)
-  $('.scanStatus div').textContent=j?j.name+' · '+periods.find(([k])=>k===j.days)?.[1]+' · '+(j.status==='loading'||j.status==='complete'?'':j.done+'/'+j.total+' ván · ')+j.note:''
+  $('.scanStatus').hidden=!active&&!retry&&!same(j)
+  const label=j?.label||periods.find(([k])=>k===j?.days)?.[1]
+  $('.scanStatus div').textContent=j?j.name+' · '+label+' · '+(j.status==='loading'||j.status==='complete'?'':j.done+'/'+j.total+' ván · ')+j.note:''
  }
  function render(){
   const j=scanState();controls(j)
@@ -231,9 +232,34 @@ export function showStats(name,ctx){
   return true
  }
  $('.scanForm').onsubmit=e=>{e.preventDefault();apply()}
- start.onclick=async()=>{
-  if(!$('.scanForm').hidden&&!apply())return
-  try{$('.scanError').textContent='';await startScan(name,days)}catch(e){error(e)}
+ start.onclick=()=>{
+  if(!name||!$('.scanForm').hidden){
+   $('.scanForm').hidden=false
+   input.focus()
+   if(!apply())return
+   if(!data)return
+  }
+  $('.scanError').textContent=''
+  const menu=panel('Quét lịch sử')
+  menu.classList.add('hsChooser','scanChoices')
+  const content=menu.querySelector('.content')
+  const {oldest,newest}=scanBounds(data)
+  const counts=scope=>[10,20,30].map(n=>'<button data-scope="'+scope+'" data-limit="'+n+'">'+n+' ván</button>').join('')
+  content.innerHTML='<strong>'+esc(name)+'</strong>'+
+   '<h3>Gần nhất</h3><div class="scanCounts">'+counts('recent')+'</div>'+
+   (oldest?'<h3>Quét tiếp về trước</h3><small>Trước ván ngày '+dateStamp(oldest.end_time)+'</small><div class="scanCounts">'+counts('older')+'</div>'+
+    '<button data-scope="new">Ván mới chưa quét <small>Sau ngày '+dateStamp(newest.end_time)+'</small></button>':
+    '<small>Quét lần đầu để mở thêm lựa chọn quét tiếp và quét ván mới.</small>')+
+   '<button data-scope="all">Toàn bộ lịch sử</button>'+
+   '<small>Shess dùng lại kết quả đã lưu trên thiết bị này.</small>'
+  content.onclick=async event=>{
+   const choice=event.target.closest('[data-scope]')
+   if(!choice)return
+   const {scope,limit}=choice.dataset
+   menu.close()
+   days=0;state().limit=12;dlg.scrollTop=0;render()
+   try{await startScan(name,scope,Number(limit))}catch(e){error(e)}
+  }
  }
  toggle.onclick=()=>['paused','complete'].includes(scanState().status)?resumeScan():pauseScan()
  end.onclick=()=>pauseScan(true)

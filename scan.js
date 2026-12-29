@@ -14,6 +14,9 @@ const scanDepth=12
 // Only a scoring change invalidates an existing analysis, regardless of depth.
 const isReviewed=row=>row?.version===gradingVersion&&!!row.counts
 const monthKey=m=>'archive:'+key(job.name)+':'+m
+const cursorKey=name=>'cursor:'+key(name)
+const position=row=>({url:row.url,end_time:row.end_time})
+const order=(a,b)=>b.end_time-a.end_time||b.url.localeCompare(a.url)
 export const scanState=()=>job
 export function watchScan(fn){listeners.add(fn);fn(job);return()=>listeners.delete(fn)}
 export function ownSide(g,name){
@@ -22,7 +25,7 @@ export function ownSide(g,name){
 export function gamesInRange(games,name,since,until){
  const unique=new Map()
  for(const g of games)if(g.url&&g.white?.username&&g.black?.username&&ownSide(g,name)&&(!g.rules||g.rules==='chess')&&Number.isFinite(g.end_time)&&g.end_time>=since&&g.end_time<=until)unique.set(g.url,g)
- return [...unique.values()].sort((a,b)=>b.end_time-a.end_time)
+ return [...unique.values()].sort(order)
 }
 function database(){
  return dbPromise??=new Promise((resolve,reject)=>{
@@ -30,7 +33,7 @@ function database(){
   q.onupgradeneeded=()=>{
    const db=q.result
    if(!db.objectStoreNames.contains('jobs'))db.createObjectStore('jobs')
-   db.createObjectStore('games',{keyPath:'url'}).createIndex('players','players',{multiEntry:true})
+   if(!db.objectStoreNames.contains('games'))db.createObjectStore('games',{keyPath:'url'}).createIndex('players','players',{multiEntry:true})
   }
   q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)
  })
@@ -44,6 +47,9 @@ async function persist(month,completeMonth){
   const tx=db.transaction(month?['jobs','games']:['jobs'],'readwrite')
   if(month)for(const g of month)tx.objectStore('games').put(g)
   if(completeMonth)tx.objectStore('jobs').put(month.map(g=>g.url),monthKey(completeMonth))
+  if(job.status==='complete'&&!job.failed&&job.scope&&job.boundary){
+   tx.objectStore('jobs').put(job.boundary,cursorKey(job.name))
+  }
   tx.objectStore('jobs').put(job,'current')
   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)
  })
@@ -87,6 +93,7 @@ export async function accountData(name){
     q.onsuccess=()=>{if(!q.result)return resolve();addGame(data,q.result.value);q.result.continue()}
    })
    await visitReviews(game=>reviewed(data,game))
+   data.cursor=await read(db.transaction('jobs').objectStore('jobs').get(cursorKey(name)))
    data.version++
   })()
  }
@@ -116,12 +123,27 @@ async function save(){
  catch{job.status='paused';job.note='Không lưu được tiến trình. Hãy kiểm tra dung lượng trống.'}
  emit()
 }
-export async function startScan(name,days){
+export function scanBounds(data){
+ const saved=[...data.games.values()].filter(g=>g.counts&&Number.isFinite(g.end_time)).sort(order)
+ return {
+  newest:data.cursor?.newest||saved[0],
+  oldest:data.cursor?.oldest||saved.at(-1)
+ }
+}
+export async function startScan(name,scope,limit){
  name=name.trim()
- if(!/^[\w-]{1,50}$/.test(name)||![0,1,7,30,90,365].includes(days))throw Error('Kiểm tra tài khoản và thời gian quét.')
+ if(!/^[\w-]{1,50}$/.test(name)||!['recent','older','new','all'].includes(scope)||
+    (['recent','older'].includes(scope)&&![10,20,30].includes(limit)))throw Error('Kiểm tra tài khoản và phạm vi quét.')
  if(runner||running()||job?.status==='paused')throw Error('Hãy hoàn tất lượt quét hiện tại trước.')
+ const data=await accountData(name)
+ const {newest,oldest}=scanBounds(data)
+ const anchor=scope==='older'?oldest:scope==='new'?newest:null
+ if(['older','new'].includes(scope)&&!anchor)throw Error('Hãy quét các ván gần nhất trước.')
+ if(runner||running()||job?.status==='paused')throw Error('Đang có lượt quét khác.')
  const until=Math.floor(Date.now()/1000)
- job={schema:2,name,days,since:days?until-days*86400:0,until,status:'loading',months:null,index:0,total:0,done:0,failed:0,share:0,note:'Đang tải lịch sử'}
+ const label={recent:limit+' ván gần nhất',older:limit+' ván tiếp theo',new:'Ván mới',all:'Toàn bộ lịch sử'}[scope]
+ job={schema:2,name,scope,limit,label,anchor:anchor&&position(anchor),days:0,since:0,until,
+  urls:scope==='all'?null:[],status:'loading',months:null,index:0,total:0,done:0,failed:0,share:0,note:'Đang tải lịch sử'}
  await launch()
 }
 async function launch(){
@@ -169,7 +191,8 @@ async function work(signal){
   const {archives}=await fetcher(base+'archives',{signal})
   if(signal.aborted)return
   const months=[...new Set(archives.map(a=>a.match(/\d{4}\/\d{2}$/)?.[0]).filter(m=>m&&m>=monthOf(job.since)&&m<=monthOf(job.until)))].sort().reverse()
-  const missing=await missingMonths(months,data)
+  const bounded=job.anchor?months.filter(m=>job.scope==='older'?m<=monthOf(job.anchor.end_time):m>=monthOf(job.anchor.end_time)):months
+  const missing=job.urls?bounded:await missingMonths(bounded,data)
   if(signal.aborted)return
   job.months=missing
   await persist()
@@ -180,9 +203,24 @@ async function work(signal){
   job.note='Đang tải '+m+' · '+(job.index+1)+'/'+job.months.length+' tháng';emit()
   const {games}=await fetcher(base+m,{signal})
   if(signal.aborted)return
-  const rows=gamesInRange(games,job.name,job.since,job.until).map(compact)
-  job.index++
-  try{await persist(rows,closedMonth(m)&&rows.length&&rows.every(g=>g.pgn)?m:null)}catch(e){job.index--;throw e}
+  const archive=gamesInRange(games,job.name,job.since,job.until)
+  let selected=archive
+  if(job.urls){
+   const seen=new Set(job.urls)
+   selected=archive.filter(g=>!seen.has(g.url))
+   if(job.scope==='older')selected=selected.filter(g=>order(g,job.anchor)>0)
+   if(job.scope==='new')selected=selected.filter(g=>order(g,job.anchor)<0&&!isReviewed(data.games.get(g.url)))
+   if(job.limit)selected=selected.slice(0,job.limit-job.urls.length)
+   job.urls.push(...selected.map(g=>g.url))
+  }
+  const rows=selected.map(compact)
+  const previousIndex=job.index
+  job.index=job.limit&&job.urls.length===job.limit?job.months.length:job.index+1
+  try{await persist(rows,!job.urls&&closedMonth(m)&&rows.length&&rows.every(g=>g.pgn)?m:null)}catch(e){
+   job.index=previousIndex
+   if(job.urls)job.urls.length-=rows.length
+   throw e
+  }
   for(const account of accounts.values()){
    for(const row of rows)addGame(account,row)
    account.version++
@@ -191,7 +229,7 @@ async function work(signal){
   if(job.index<job.months.length)await wait(350)
  }
  if(signal.aborted)return
- const list=gamesInRange(data.games.values(),job.name,job.since,job.until)
+ const list=job.urls?job.urls.map(url=>data.games.get(url)):gamesInRange(data.games.values(),job.name,job.since,job.until)
  const pending=list.filter(row=>!isReviewed(row))
  job.total=list.length;job.done=list.length-pending.length;job.failed=0;job.status='running'
  emit()
@@ -232,8 +270,19 @@ async function work(signal){
   if(signal.aborted)return
  }
  job.status='complete'
- job.note=job.failed?job.failed+' ván chưa phân tích được':'Đã quét xong '+job.total+' ván'
- await persist();emit()
+ if(job.scope&&list.length&&!job.failed){
+  const {newest,oldest}=scanBounds(data)
+  const first=list[0],last=list.at(-1)
+  // A recent batch that overlaps the previous range keeps its older checkpoint.
+  const overlaps=job.scope==='recent'&&data.cursor&&order(last,data.cursor.newest)>=0&&order(first,data.cursor.oldest)<=0
+  job.boundary={
+   newest:position(job.scope==='older'||overlaps&&order(newest,first)<0?newest:first),
+   oldest:position(job.scope==='new'||overlaps&&order(oldest,last)>0?oldest:last)
+  }
+ }
+ job.note=job.failed?job.failed+' ván chưa phân tích được':!job.total?(job.scope==='new'?'Không có ván mới':'Không còn ván để quét'):'Đã quét xong '+job.total+' ván'
+ await save()
+ if(job.status==='complete'&&job.boundary)data.cursor=job.boundary
 }
 export function paintDock(){
  let dock=document.querySelector('.scanDock')

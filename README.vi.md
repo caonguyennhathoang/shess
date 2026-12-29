@@ -71,7 +71,7 @@ Cài đè bản Android chính thức để giữ dữ liệu. Package Android v
 - Lưu ván đáng nhớ, xuất ảnh đánh giá hoặc **video Flex** có phân tích, âm thanh và điểm nhấn.
 - Xem tên khai cuộc Chess.com gắn vào ván. Ván thiếu dữ liệu nguồn dùng thư viện cục bộ.
 
-Lượt quét lịch sử dùng mức 12 cho các ván chưa phân tích và tận dụng kết quả đã lưu nếu phiên bản chấm chưa đổi. Khi thuật toán chấm cập nhật, các ván liên quan được đưa vào lượt phân tích lại. Tên khai cuộc có thể cập nhật mà không cần chạy lại engine.
+Trong Thống kê, bấm **Quét** để chọn 10, 20 hoặc 30 ván gần nhất, quét tiếp về trước, quét ván mới sau mốc đã lưu hoặc quét toàn bộ lịch sử. Bộ lọc ngày dùng để chọn dữ liệu hiển thị. Shess phân tích ở mức 12 và dùng lại kết quả đã chấm bằng thuật toán hiện tại.
 
 Phân loại nước đi và điểm chính xác do Shess tính cục bộ, có thể khác Game Review của Chess.com. Nhãn khai cuộc từ API công khai cũng có thể khác tên ngắn trên danh sách ván của website.
 
