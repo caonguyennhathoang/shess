@@ -64,6 +64,7 @@ Cài đè bản Android chính thức để giữ dữ liệu. Package Android v
 ## Tính năng
 
 - Tìm ván công khai trên Chess.com và phân tích ở mức 10, 12, 14 hoặc 18.
+- Mở biên bản PGN từ Ciel để phân tích ván đấu ngay trên trình duyệt.
 - Phát lại nước đi, xem biểu đồ đánh giá và thử phương án trên bàn phân tích.
 - Đọc giải thích cục bộ về sai lầm, cơ hội bị bỏ lỡ và đòn thí quân.
 - Quét lịch sử, xem thống kê theo chế độ, thời gian và màu quân.

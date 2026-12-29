@@ -21,7 +21,7 @@ export async function share(item,r,types,avatars,playback){
  Object.keys(sizes).map(k=>'<button data-ratio="'+k+'" aria-pressed="'+(k==='16:9')+'">'+k+'</button>').join('')+
  '</div><b>Hiển thị</b><div class="cardFields">'+Object.entries(fields).map(([k,v])=>'<label><input type="checkbox" name="'+k+'" '+(['phases','opening'].includes(k)?'':'checked')+'>'+v+'</label>').join('')+
  '</div><select aria-label="Loại nước đi" name="detail"><option value="short">Nước nổi bật</option><option value="all">Tất cả nước đi</option></select></div></div>'+
- '<div class="sharebar"><button data-c="save" disabled>Tải PNG</button><button data-c="copy" disabled>Sao chép link</button><button data-c="share" disabled>Chia sẻ</button></div><small role="status"></small>'
+ '<div class="sharebar"><button data-c="save" disabled>Tải PNG</button>'+(item.rules==='imported'?'':'<button data-c="copy" disabled>Sao chép link</button>')+'<button data-c="share" disabled>Chia sẻ</button></div><small role="status"></small>'
  const status=body.querySelector('small')
  try{
  await document.fonts.ready

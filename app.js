@@ -21,6 +21,7 @@ import {Share2, Plus, ChevronDown, Undo2, ScanSearch} from 'lucide'
 import {position,centerMove} from './motion'
 import {guide} from './guide'
 import {analyze,stop} from './engine'
+import {importReview} from './import-review'
 import {Play,Pause} from 'lucide'
 import {createElement,Search,ChevronLeft,ChevronRight,ArrowLeft,RotateCw,Star,ThumbsUp,BookOpen,Check,X,ArrowRight,Download,ChartNoAxesCombined,ChevronsLeft,ChevronsRight,RefreshCw} from 'lucide'
 const icon=(i,size=21)=>createElement(i,{width:size,height:size,'stroke-width':2.4}).outerHTML
@@ -73,7 +74,7 @@ function meter(){
 }
 function board(){
  const openings=sideOpenings(r,item)
- const bar=b=>'<div class="bar">'+(avatars[name(b)]?'<img src="'+esc(avatars[name(b)])+'">':piece(b?'bK':'wK'))+'<span><b>'+name(b)+'</b> '+player(b).rating+'<small class="sideBook">'+esc(openings[b?'b':'w'])+'</small></span><strong>'+(player(b).result==='win'?'1':player(!b).result==='win'?'0':'½')+'</strong></div>'
+ const bar=b=>'<div class="bar">'+(avatars[name(b)]?'<img src="'+esc(avatars[name(b)])+'">':piece(b?'bK':'wK'))+'<span><b>'+name(b)+'</b> '+player(b).rating+'<small class="sideBook">'+esc(openings[b?'b':'w'])+'</small></span><strong>'+(player(b).result==='win'?'1':player(!b).result==='win'?'0':player(b).result==='unknown'?'—':'½')+'</strong></div>'
  const squares=Array.from({length:64},(_,j)=>{
   const n=flip?63-j:j,sq='abcdefgh'[n%8]+(8-(n>>3))
   return '<div data-sq="'+sq+'" class="sq '+((n+(n>>3))%2?'dark':'')+'">'+(j%8?'':'<sup>'+sq[1]+'</sup>')+(j<56?'':'<sub>'+sq[0]+'</sub>')+'</div>'
@@ -263,6 +264,7 @@ async function startReview(x,key,value,dlg,box,heading,names,player){
 }
 async function profiles(){
  const x=item
+ if(x.rules==='imported')return
  for(const [j,p] of [x.white,x.black].entries())try{
   const profile=await get('/pub/player/'+p.username.toLowerCase())
   let src=profile.avatar
@@ -387,6 +389,13 @@ async function boot(){
  owner??=profileSide(item)
  i=0;flip=owner==='b'
  home()
+ if(new URLSearchParams(location.hash.slice(1)).has('pgn')){
+  try{
+   const game=await importReview(location.hash)
+   history.replaceState(history.state,'',location.pathname+location.search)
+   run(game.item,false,game.side)
+  }catch(error){panel('Không thể nhập ván đấu').querySelector('.content').textContent=error.message}
+ }
 }
 boot().catch(e=>root.textContent=e.message)
 

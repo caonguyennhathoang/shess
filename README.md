@@ -64,6 +64,7 @@ Install official Android updates over the previous app to retain local data. The
 ## Features
 
 - Find a player's public Chess.com games and review them at depths 10, 12, 14 or 18.
+- Open a PGN shared by Ciel to review the game in the browser.
 - Replay moves, inspect the evaluation graph and try alternatives on the analysis board.
 - Read local explanations of mistakes, missed opportunities and sacrifices.
 - Scan history and browse statistics by time control, date range and colour.
