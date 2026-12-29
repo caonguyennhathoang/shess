@@ -1,6 +1,6 @@
 <p align="center"><img src="public/brand/shess.png" width="112" alt="Shess knight-cat logo" /></p>
 <h1 align="center">Shess</h1>
-<p align="center">Local chess review for Windows and Android.<br /><strong>by Shadrowsily</strong></p>
+<p align="center">Chess review on the web, Windows and Android.<br /><strong>by Shadrowsily</strong></p>
 <p align="center"><a href="README.md">English</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 **Your games, explained. Your best moments, ready to share.** Enter a Chess.com username to review public games, explore variations and follow your progress. No Chess.com sign-in or Premium subscription is required to use Shess. Stockfish runs on your device, with Vietnamese explanations and a knight-cat identity by Shadrowsily.
@@ -79,7 +79,7 @@ Shess's classifications and accuracy estimates are calculated locally. They can 
 
 Shess does not ask for your Chess.com password or sign in to your account. It requests public game and profile data. Reviews, favourites and scan progress are stored locally in WebView storage.
 
-The development server binds to loopback and only serves public app assets and allowlisted Chess.com requests. Windows and Android releases use their native local WebView hosts. No hosted Shess backend, account database or analytics service is required.
+The development server binds to loopback. Windows and Android use local WebView hosts. On the web, a Vercel function forwards public player, statistics and game archive requests to Chess.com. Stockfish runs in the browser, and saved reviews belong to that browser profile and site address.
 
 The in-app demonstration is fictional. README media uses the public game sample described above; the underlying review caches are not distributed. Source and release packages exclude signing keys, passwords, account tokens, cached profiles and development game dumps. See [SECURITY.md](SECURITY.md) for the review scope and reporting guidance.
 
@@ -135,6 +135,7 @@ The script stores signing material outside the repository. A build signed with a
 | `coach.js`, `lab.js`, `library.js` | Explanations, variations and saved games |
 | `card.js`, `replay.js`, `video.js` | Image and video export |
 | `server.cjs` | Loopback development server |
+| `vercel.json`, `api/player.js`, `chess-api.cjs` | Web deployment and public Chess.com data access |
 | `Desktop.cs`, `Main.java` | Windows and Android WebView hosts |
 | `upstream/` | The third-party review modules used by Shess |
 | `public/` | App assets, engine, book and fictional demonstration |

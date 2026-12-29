@@ -1,4 +1,5 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
+const {isPlayerPath,fetchPlayer}=require('./chess-api.cjs')
 const root=path.join(__dirname,'public')
 const types={js:'text/javascript',html:'text/html',css:'text/css',wasm:'application/wasm',svg:'image/svg+xml',json:'application/json',woff2:'font/woff2',png:'image/png',ico:'image/x-icon',gz:'application/gzip'}
 const port=Number(process.env.PORT||17864)
@@ -8,14 +9,11 @@ http.createServer(async(req,res)=>{
  const host=req.headers.host||''
  if(!new RegExp('^(127\\.0\\.0\\.1|localhost)(:'+port+')?$','i').test(host))return send(403,'{}')
  const p=req.url.split('?')[0]
- if(/^\/pub\/player\/[a-z0-9_-]{1,50}(\/stats|\/games\/(archives|\d{4}\/\d{2}))?$/.test(p)){
+ if(isPlayerPath(p)){
   const origin=req.headers.origin
   if(origin&&!['http://localhost:'+port,'http://127.0.0.1:'+port].includes(origin))return send(403,'{}')
-  try{
-   const upstream=await fetch('https://api.chess.com'+p,{headers:{'User-Agent':'Shess/1.12.1 (local game analysis)'},signal:AbortSignal.timeout(25000)})
-   if(!upstream.ok)return send(upstream.status,'{}')
-   return send(200,await upstream.text())
-  }catch{return send(502,'{}')}
+  const {status,body}=await fetchPlayer(p)
+  return send(status,body)
  }
  // Only public assets are served. Encoded paths, dotfiles and parent traversal
  // never reach the filesystem. There is no upload or local file-reading API.

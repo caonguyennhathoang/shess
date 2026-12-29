@@ -1,6 +1,6 @@
 <p align="center"><img src="public/brand/shess.png" width="112" alt="Logo mã mèo Shess" /></p>
 <h1 align="center">Shess</h1>
-<p align="center">Xem lại và phân tích cờ vua trên Windows và Android.<br /><strong>by Shadrowsily</strong></p>
+<p align="center">Xem lại và phân tích cờ vua trên web, Windows và Android.<br /><strong>by Shadrowsily</strong></p>
 <p align="center"><a href="README.md">English</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 **Hiểu ván đấu của bạn. Chia sẻ những khoảnh khắc đáng nhớ.** Chỉ cần nhập username Chess.com để xem lại ván công khai, thử biến và theo dõi tiến bộ. Bạn không cần đăng nhập Chess.com hay có gói Premium để dùng Shess. Stockfish chạy trên thiết bị, kết hợp giải thích tiếng Việt và nhận diện mã mèo của Shadrowsily.
@@ -79,7 +79,7 @@ Phân loại nước đi và điểm chính xác do Shess tính cục bộ, có 
 
 Shess không hỏi mật khẩu Chess.com và không đăng nhập tài khoản của bạn. Ứng dụng lấy dữ liệu ván và hồ sơ công khai. Bản phân tích, ván yêu thích và tiến trình quét nằm trong bộ nhớ WebView trên thiết bị.
 
-Máy chủ phát triển chỉ lắng nghe loopback, phục vụ tài nguyên ứng dụng và các yêu cầu Chess.com được cho phép. Bản Windows và Android dùng bộ phục vụ WebView cục bộ của từng nền tảng. Shess không cần backend đám mây, cơ sở dữ liệu tài khoản hay dịch vụ analytics.
+Máy chủ phát triển chỉ lắng nghe trên máy cục bộ. Bản Windows và Android dùng WebView của từng nền tảng. Trên web, Vercel chuyển tiếp yêu cầu lấy hồ sơ, thống kê và lịch sử ván công khai tới Chess.com. Stockfish chạy trong trình duyệt. Kết quả đã lưu gắn với hồ sơ trình duyệt và địa chỉ trang web đang dùng.
 
 Ván minh họa có sẵn trong ứng dụng là dữ liệu giả lập. Media trong README dùng mẫu ván công khai nêu trên; cache phân tích gốc không được phân phối kèm. Mã nguồn và gói cài đặt không kèm khóa ký, mật khẩu, token tài khoản, hồ sơ cache hoặc dữ liệu thử từ các ván cá nhân. Phạm vi rà soát và hướng dẫn báo lỗi nằm trong [SECURITY.md](SECURITY.md).
 
@@ -135,6 +135,7 @@ Script giữ khóa ký ngoài repo. Bản dùng khóa mới không thể cài đ
 | `coach.js`, `lab.js`, `library.js` | Giải thích, thử biến và lưu ván |
 | `card.js`, `replay.js`, `video.js` | Xuất ảnh và video |
 | `server.cjs` | Máy chủ phát triển loopback |
+| `vercel.json`, `api/player.js`, `chess-api.cjs` | Triển khai web và truy cập dữ liệu công khai Chess.com |
 | `Desktop.cs`, `Main.java` | Bộ chạy WebView Windows và Android |
 | `upstream/` | Các mô-đun phân tích bên thứ ba Shess sử dụng |
 | `public/` | Tài nguyên, engine, sách khai cuộc và ván minh họa |
